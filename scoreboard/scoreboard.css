@@ -87,7 +87,7 @@ tr.round td{background:#203241;color:#9df2d2;font-size:14px;font-weight:650}
 details{border-radius:16px;background:#142230;margin:10px 0;padding:16px}
 summary{cursor:pointer} .rank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .rank b{background:#0b1521;border-radius:10px;padding:10px 15px;font-size:19px}
-.stamp{color:#c4d2e2}#db{font-size:13px;font-weight:600;letter-spacing:0}
+.stamp{color:#c4d2e2}#db:empty{display:none}#db{font-size:13px;font-weight:600;letter-spacing:0}
 #lock{position:fixed;inset:0;background:#091119;display:grid;place-items:center;z-index:3}
 #plans .opts button{font-size:14px}#plans label:nth-child(3){flex:1}
 @media(max-width:1190px){.ball,.group span{display:none}#tabs button{font-size:14px;padding:0 9px}#numbers button{min-width:40px;padding:0 8px}header{flex-wrap:wrap;gap:5px}}

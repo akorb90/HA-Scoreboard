@@ -18,7 +18,7 @@ Vorausgesetzt werden Home Assistant OS ab 2026.12 auf aarch64 oder amd64, Intern
 1. Oben auf den Button klicken und das Repository hinzufügen. Alternativ unter **Einstellungen → Apps → App installieren → ⋮ → Repositories** die URL `https://github.com/akorb90/HA-Scoreboard` eintragen.
 2. **Scoreboard** im App-Store installieren. HACS unterstützt diesen App-Typ nicht.
 3. Unter **Konfiguration** die Datenbankverbindung und das Passwort eintragen. Nur bei einer leeren neuen Datenbank die Initialisierung aktivieren.
-4. App starten und **In Seitenleiste anzeigen** aktivieren. Vor dem Spielen die Anzeige „MariaDB ✓“ prüfen.
+4. App starten und **In Seitenleiste anzeigen** aktivieren.
 
 **Wechsel von der lokalen App oder V11** — Datenbank sichern, lokale App stoppen bzw. bisheriges Dashboard schließen. Die Repository-Version wird separat installiert. Die bisherigen Datenbankwerte erneut eintragen und die Initialisierung ausgeschaltet lassen. Vor dem Entfernen der alten Installation Spielstand und Archiv prüfen.
 

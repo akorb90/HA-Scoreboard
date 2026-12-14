@@ -24,6 +24,7 @@ function client(db={}){
 ;(async()=>{
 server={revision:1,data:{names:['A','B','C','D','E','F'],count:4,scores:[0,0,0,0,0,0],goal:0,results:{'4101':{0:1,1:2}},plan:'4101'}};let a=client();await wait()
 assert.equal(server.revision,1)
+assert.equal(a("$('db').textContent"),'')
 let b=client();await wait()
 assert.equal(b('totals().join()'),'1,0,0,1,0,0')
 a("selectTab(true);$('rows').children[3].children[3].children[0].onclick()");await wait()
@@ -33,7 +34,8 @@ fs.writeFileSync('tests/past.json',JSON.stringify(server.data));assert.equal(b('
 assert.equal(b('s.history[0].points.join()'),'2,1,0,1')
 assert.equal(b('totals().join()'),'0,0,0,0,0,0')
 a('s.scores[0]=1;save();s.scores[0]=2;save()');await wait()
+assert.equal(a("$('db').textContent"),'')
 b('s.scores[0]=9;save()');await wait()
-assert(b("$('conflict').open"));assert.equal(server.data.scores[0],2);console.log('Two clients: load, scores, history, rapid input and conflict checks passed')
+assert.equal(b("$('db').textContent"),'Konflikt');assert(b("$('conflict').open"));assert.equal(server.data.scores[0],2);console.log('Two clients: load, scores, history, rapid input and conflict checks passed')
 })()
 

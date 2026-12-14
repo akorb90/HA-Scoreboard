@@ -1,3 +1,7 @@
+## 1.0.2
+
+- Die Kopfzeile zeigt nur noch laufende Speichervorgänge und Warnungen. Bei erfolgreicher Synchronisierung bleibt sie frei.
+
 ## 1.0.1
 
 - Das Datenbankpasswort ist direkt in den App-Optionen sichtbar und die Eingabe wird maskiert.

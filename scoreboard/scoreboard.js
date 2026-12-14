@@ -66,7 +66,7 @@ async function pump(){
    }
    rev=res.revision;
    try{if(!pending)localStorage.removeItem(cacheKey);else localStorage.setItem(cacheKey,JSON.stringify({rev,data:s}))}catch{}
-   status('MariaDB ✓')
+   if(!pending)status('')
   }
  }catch(e){pending=true;status('Nicht gespeichert · '+e.message,true)}
  finally{busy=false;writing=false}
@@ -92,7 +92,7 @@ async function poll(){
    }
    ready=true;$('lock').hidden=true;document.querySelector('main').inert=false;paint()
   }
-  status('MariaDB ✓')
+  if(!pending)status('')
  }catch(e){
   if(!ready)$('lock').textContent=e.message+' · Erneuter Versuch …';
   status('Keine Synchronisierung',true)

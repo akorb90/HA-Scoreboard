@@ -4,7 +4,7 @@ Eine gemeinsame Billard-Partie für alle verbundenen Tablets. Einträge im Archi
 
 ## Installation über das App-Repository
 
-1. Vor dem Wechsel die Datenbank sichern. Auf allen bisherigen Tablets auf die Bestätigung „MariaDB ✓“ warten und das bisherige Dashboard schließen.
+1. Vor dem Wechsel die Datenbank sichern. Auf allen bisherigen Tablets warten, bis die Speicheranzeige verschwunden ist und das bisherige Dashboard schließen.
 2. Falls die lokale Version läuft, diese stoppen. [Repository hinzufügen](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fakorb90%2FHA-Scoreboard) und die Auswahl bestätigen. Alternativ im App-Store unter ⋮ → Repositories die URL `https://github.com/akorb90/HA-Scoreboard` eintragen.
 3. Im App-Store unter „HA Scoreboard“ die App „Scoreboard“ installieren. Unterstützt werden aarch64 und amd64 ab Home Assistant 2026.12. Der Build benötigt Internetzugriff. Einstellungen der lokalen App werden nicht automatisch übernommen.
 4. Die App konfigurieren, speichern und starten. „In Seitenleiste anzeigen“ aktivieren. Vor dem ersten Bearbeiten Spieler, Spielstände und Archiv mit der bisherigen Ansicht vergleichen.
@@ -30,7 +30,7 @@ Entweder das Passwortfeld in der App verwenden oder die Datei `example.env` ausg
 
 ## Synchronisation
 
-Die App verwendet Home Assistant Ingress und öffnet keinen Host-Port. Nur der Python-Dienst verbindet sich mit MariaDB. Bei geöffneter Ansicht wird etwa alle vier Sekunden nach Änderungen gesucht. Bestätigte Eingaben bleiben beim Neuladen erhalten. Bei fehlender Verbindung versucht die App erneut zu speichern und puffert offene Änderungen, sofern der Browser lokalen Speicher zulässt. Bis „MariaDB ✓“ erscheint, die Ansicht offen lassen. Bei einem Konflikt die lokale Fassung als JSON sichern, den Serverstand laden und fehlende Punkte nachtragen. Es gibt keinen automatischen Import der JSON-Sicherung.
+Die App verwendet Home Assistant Ingress und öffnet keinen Host-Port. Nur der Python-Dienst verbindet sich mit MariaDB. Bei geöffneter Ansicht wird etwa alle vier Sekunden nach Änderungen gesucht. Bestätigte Eingaben bleiben beim Neuladen erhalten. Bei fehlender Verbindung versucht die App erneut zu speichern und puffert offene Änderungen, sofern der Browser lokalen Speicher zulässt. Solange „Speichern …“ oder eine Warnung sichtbar ist, die Ansicht offen lassen. Bei einem Konflikt die lokale Fassung als JSON sichern, den Serverstand laden und fehlende Punkte nachtragen. Es gibt keinen automatischen Import der JSON-Sicherung.
 
 Die V11-Größengrenze beträgt 3.500.000 Byte für Partie und Archiv zusammen. Bei Erreichen der Grenze die Datenbank sichern und alte Einträge gezielt entfernen. Keine automatische Löschung. Die Datenbank separat in das Sicherungskonzept aufnehmen.
 
