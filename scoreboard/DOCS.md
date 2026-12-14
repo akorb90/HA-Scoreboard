@@ -1,0 +1,39 @@
+# Scoreboard für Home Assistant OS
+
+Eine gemeinsame Billard-Partie für alle verbundenen Tablets. Einträge im Archiv und die aktuelle Partie liegen im selben MariaDB-Datensatz.
+
+## Installation über das App-Repository
+
+1. Vor dem Wechsel die Datenbank sichern. Auf allen bisherigen Tablets auf die Bestätigung „MariaDB ✓“ warten und das bisherige Dashboard schließen.
+2. Falls die lokale Version läuft, diese stoppen. [Repository hinzufügen](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fakorb90%2FHA-Scoreboard) und die Auswahl bestätigen. Alternativ im App-Store unter ⋮ → Repositories die URL `https://github.com/akorb90/HA-Scoreboard` eintragen.
+3. Im App-Store unter „HA Scoreboard“ die App „Scoreboard“ installieren. Unterstützt werden aarch64 und amd64 ab Home Assistant 2026.12. Der Build benötigt Internetzugriff. Einstellungen der lokalen App werden nicht automatisch übernommen.
+4. Die App konfigurieren, speichern und starten. „In Seitenleiste anzeigen“ aktivieren. Vor dem ersten Bearbeiten Spieler, Spielstände und Archiv mit der bisherigen Ansicht vergleichen.
+5. Wenn alles stimmt, den alten Dashboard-Eintrag aus der Seitenleiste ausblenden. Die alte Integration wird von der App nicht benötigt. Für die Rückkehr zur V11 zuerst die neue App schließen und stoppen. Beide benutzen dieselbe Datenbank.
+
+## Datenbank
+
+Für V11 die bisherigen Werte für Host, Port, Datenbank, Benutzer und Passwort verwenden. Vorgaben sind `core-mariadb`, `3306`, `scoreboard` und `scoreboard`. Die App benötigt SELECT und UPDATE auf `scoreboard_state`. **„Fehlende Tabelle für eine Neuinstallation anlegen“ beim Wechsel ausgeschaltet lassen.** Zeile 1 mit rev, payload und modified bleibt erhalten. Bei fehlender Tabelle oder inkompatiblen Daten bleibt die Ansicht gesperrt. Ein alter Browserstand aus dem V11-Dashboard wird nicht importiert.
+
+Nur bei einer Neuinstallation zuerst eine separate Datenbank und einen eigenen Benutzer in MariaDB anlegen. Zum erstmaligen Einrichten zusätzlich CREATE und INSERT erlauben, die Initialisierung einschalten und die App öffnen. Danach Initialisierung ausschalten, Rechte reduzieren und die App neu starten.
+
+### Passwort
+
+Entweder das Passwortfeld in der App verwenden oder die Datei `example.env` ausgefüllt als `.env` im **eigenen Konfigurationsordner der installierten App** ablegen. Für die Repository-Version den Ordner unter `/app_configs/` mit der Repository-ID und der Endung `_scoreboard` verwenden. Bei lokaler Installation ist das typischerweise `/app_configs/local_scoreboard/.env`, innerhalb der App `/config/.env`. Es genügt eine Zeile wie `DB_PASSWORD='hier ersetzen'`. Die vorhandenen DB-Felder der Datei haben Vorrang. Nach Änderungen die App neu starten. Die Datei enthält Klartext. Zugriff auf den Konfigurationsordner und Sicherungen einschränken. Keine Zugangsdaten in www oder das Installationspaket legen.
+
+## Bedienung
+
+- Namen antippen, Teilnehmerzahl und optional ein Ziel wählen. Plus und Minus ändern den Stand um eins. Für 14/1 den Punktestand antippen und die Punktzahl eingeben.
+- Ab drei Spielern im Spielplan die Startpaarung wählen. Doppel sind mit vier oder sechs Spielern verfügbar. Automatische Anstöße orientieren sich am ersten Anstoß und sollen bei den persönlichen Einsätzen möglichst wechseln. Die Auswahl lässt sich pro Begegnung ändern.
+- Auf Sieger oder Team tippen. Erneutes Tippen hebt die Wertung auf. Die gewonnene Begegnung zählt für jeden Sieger einen Punkt zusätzlich zum manuellen Stand. Spielpläne behalten ihre eigenen Ergebnisse.
+- „Abschließen & Reset“ archiviert den aktuellen Stand auch ohne Paarungen und setzt die Zähler sowie den aktiven Plan nach Bestätigung zurück. Andere Varianten bleiben erhalten. Vollständig ausgefüllte Pläne erscheinen bereits im Archiv. Mit dem Abschluss wird der Eintrag aktualisiert.
+- „Vergangene Partien“ zeigt Namen, Abschlusszeit in Europe/Berlin, Gesamtstand und Paarungen. Löschen erfordert Bestätigung. Es gilt für alle Geräte. Alle Benutzer mit Zugriff auf die App können bearbeiten und löschen.
+
+## Synchronisation
+
+Die App verwendet Home Assistant Ingress und öffnet keinen Host-Port. Nur der Python-Dienst verbindet sich mit MariaDB. Bei geöffneter Ansicht wird etwa alle vier Sekunden nach Änderungen gesucht. Bestätigte Eingaben bleiben beim Neuladen erhalten. Bei fehlender Verbindung versucht die App erneut zu speichern und puffert offene Änderungen, sofern der Browser lokalen Speicher zulässt. Bis „MariaDB ✓“ erscheint, die Ansicht offen lassen. Bei einem Konflikt die lokale Fassung als JSON sichern, den Serverstand laden und fehlende Punkte nachtragen. Es gibt keinen automatischen Import der JSON-Sicherung.
+
+Die V11-Größengrenze beträgt 3.500.000 Byte für Partie und Archiv zusammen. Bei Erreichen der Grenze die Datenbank sichern und alte Einträge gezielt entfernen. Keine automatische Löschung. Die Datenbank separat in das Sicherungskonzept aufnehmen.
+
+Bestehende Tablet-Automationen, die den URL-Teil `/dashboard-scoreboard` überprüfen, bei Bedarf auf den tatsächlich angezeigten neuen Seitenpfad anpassen. Keine temporäre Ingress-Sitzungsadresse fest eintragen.
+
+[Lokale Apps](https://contributors.home-assistant.io/apps/first-app/) · [App-Konfiguration](https://contributors.home-assistant.io/apps/reference/configuration/)

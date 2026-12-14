@@ -1,0 +1,16 @@
+configuration:
+  db_host:
+    name: MariaDB-Hostname
+    description: "Für die offizielle MariaDB-App core-mariadb verwenden."
+  db_port:
+    name: MariaDB-Port
+  db_name:
+    name: Datenbank
+  db_user:
+    name: Datenbankbenutzer
+  db_password:
+    name: Datenbankpasswort
+    description: "Optional bei Verwendung von DB_PASSWORD in /config/.env im Konfigurationsordner dieser App."
+  initialize_empty:
+    name: Fehlende Tabelle für eine Neuinstallation anlegen
+    description: "Beim Wechsel von Scoreboard V11 ausgeschaltet lassen. Legt nur eine fehlende Tabelle oder Startzeile an. Ersetzt keine gespeicherten Daten."

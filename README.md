@@ -26,4 +26,13 @@ Vorausgesetzt werden Home Assistant OS ab 2026.12 auf aarch64 oder amd64, Intern
 
 ## Entwicklung
 
-Die App liegt in `scoreboard/`. Tests und Beispieldaten liegen in `tests/`.
+Im Repository-Stamm mit Node.js 20+ und Python 3.12+ ausführen.
+
+```sh
+node tests/test10.cjs
+node tests/test11.cjs
+node tests/client10.cjs
+python -B tests/test_server.py
+```
+
+Die JavaScript-Tests simulieren das DOM und zwei Clients. Der Client-Test erneuert die beiden JSON-Beispiele für die Python-Tests. Diese rufen die WSGI-App direkt auf und verwenden einen SQLite-Adapter im Arbeitsspeicher. Sie prüfen keine reale MariaDB-Verbindung, Docker-Builds oder Supervisor-Ingress.
