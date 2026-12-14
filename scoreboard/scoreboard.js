@@ -35,6 +35,7 @@ function paint(){
  [...$('board').children].forEach((a,i)=>a.querySelector('input').value=s.names[i]);
  if(!$('plans').hidden)setupPlan();
  if(!$('history').hidden)showHistory();
+ if(!$('ranking').hidden)showRanking();
  refresh(false)
 }
 function save(){
@@ -119,6 +120,95 @@ six.forEach(i=>{
  score.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPad(i)}};
  $('board').append(a)
 });
+const disciplines={'8':'8-Ball','9':'9-Ball','10':'10-Ball','14/1':'14/1'};
+function gameType(id=active()){
+ return s.types?.[id]||'8'
+}
+function setType(id,value){
+ (s.types??={})[id]=value;
+ const uid=s.live?.[id];
+ const rec=uid&&s.history?.find(r=>r.uid===uid);
+ if(rec)rec.type=value
+}
+function fillTypes(el){
+ for(const [key,name] of Object.entries(disciplines))el.add(new Option(name,key))
+}
+fillTypes($('discipline'));
+$('discipline').onchange=e=>{setType(active(),e.target.value);save()};
+function archiveType(parent,r){
+ const label=node(parent,'label','Spielart');
+ const pick=node(label,'select','');
+ if(!r.type)pick.add(new Option('Ohne Angabe',''));
+ fillTypes(pick);pick.value=r.type||'';
+ pick.onchange=()=>{
+  const id=Object.keys(s.live||{}).find(k=>s.live[k]===r.uid);
+  if(pick.value){
+   if(id)setType(id,pick.value);
+   r.type=pick.value
+  }else delete r.type;
+  if(save())showHistory()
+ }
+}
+function standings(records,filter='all'){
+ const players=new Map();
+ let counted=0,skipped=0;
+ for(const r of records){
+  if(filter!=='all'&&(r.type||'unknown')!==filter)continue;
+  const names=r.names.map(name=>name.normalize('NFC').trim().replace(/\s+/g,' '));
+  const keys=names.map(name=>name.toLocaleLowerCase('de-DE'));
+  if(keys.length<2||keys.includes('')||new Set(keys).size!==keys.length||
+     (!r.entries.length&&r.points.every(v=>v===0))){skipped++;continue}
+  counted++;
+  const best=Math.max(...r.points),draw=r.points.filter(v=>v===best).length>1;
+  keys.forEach((key,i)=>{
+   const p=players.get(key)||{name:names[i],games:0,wins:0,draws:0,losses:0};
+   p.games++;
+   if(r.points[i]!==best)p.losses++;
+   else if(draw)p.draws++;
+   else p.wins++;
+   players.set(key,p)
+  })
+ }
+ const compare=(a,b)=>b.wins-a.wins||b.wins*a.games-a.wins*b.games;
+ const rows=[...players.values()].sort((a,b)=>compare(a,b)||a.name.localeCompare(b.name,'de'));
+ rows.forEach((p,i)=>p.rank=i&&!compare(p,rows[i-1])?rows[i-1].rank:i+1);
+ return {rows,counted,skipped}
+}
+let rankingFilter='all';
+function showRanking(){
+ selectTab(false);
+ $('arenaTab').setAttribute('aria-pressed',false);
+ $('rankTab').setAttribute('aria-pressed',true);
+ for(const id of ['players','target','typeLabel','board','bottom'])$(id).hidden=true;
+ const area=$('ranking');area.hidden=false;area.replaceChildren();
+ const {rows,counted,skipped}=standings(s.history||[],rankingFilter);
+ const top=node(area,'div','','rankTop');
+ node(top,'h2','Ewige Rangliste');
+ const filters=node(top,'nav','');
+ const options=[['all','Alle'],...Object.entries(disciplines)];
+ if(rankingFilter==='unknown'||s.history?.some(r=>!r.type))options.push(['unknown','Ohne Angabe']);
+ for(const [key,title] of options){
+  const button=node(filters,'button',title);
+  button.setAttribute('aria-pressed',key===rankingFilter);
+  button.onclick=()=>{rankingFilter=key;showRanking()}
+ }
+ node(area,'p',counted+' gewertete Partien · '+rows.length+' Spieler'+(skipped?' · '+skipped+' ohne Wertung':''),'rankMeta');
+ if(!rows.length)node(area,'p','Noch keine gewerteten Partien in dieser Auswahl.');
+ else{
+  const wrap=node(area,'div','','rankScroll'),table=node(wrap,'table','');
+  const head=table.insertRow();
+  for(const col of ['Platz','Spieler','Partien','Siege','Remis','Niederlagen','Siegquote'])node(head,'th',col);
+  for(const p of rows){
+   const tr=table.insertRow();
+   if(p.rank===1)tr.className='leader';
+   for(const val of [p.rank,p.name,p.games,p.wins,p.draws,p.losses,(100*p.wins/p.games).toLocaleString('de-DE',{maximumFractionDigits:1})+' %'])tr.insertCell().textContent=val
+  }
+ }
+ node(area,'p','Ein Gesamtsieg je Partie · Bei Gleichstand an der Spitze erhalten die Führenden ein Remis. Sortiert nach Siegen, dann Siegquote.','rankMeta');
+ if(skipped)node(area,'small','Ohne Wertung bleiben Solospiele, leere Spielstände und Partien mit fehlenden oder doppelten Namen.')
+}
+$('rankTab').onclick=showRanking;
+
 function remember(){stack.push([...s.scores]);if(stack.length>100)stack.shift()}
 $('undo').onclick=()=>{if(stack.length)s.scores=stack.pop();refresh()};
 $('reset').onclick=askFinish;
@@ -126,7 +216,7 @@ $('yes').onclick=closeGame;
 function refresh(write=true){
  if(write&&!save())return;
  $('board').className='n'+s.count;
- $('goal').value=s.goal;
+ $('goal').value=s.goal;$('discipline').value=gameType();
  $('undo').disabled=!stack.length;
  $('note').hidden=s.count===2;duelNote();
  $('note').textContent='Für 14/1 den Punktestand antippen';
@@ -175,6 +265,8 @@ $('add').onclick=()=>applyPoints(1);
 $('subtract').onclick=()=>applyPoints(-1);
 $('backCount').onclick=()=>selectTab(false);
 function selectTab(plan){
+ $('ranking').hidden=true;$('rankTab').setAttribute('aria-pressed',false);
+ $('typeLabel').hidden=false;$('discipline').value=gameType();
  $('history').hidden=true;$('pastTab').setAttribute('aria-pressed',false);if(!plan)refresh(false);
  $('arenaTab').setAttribute('aria-pressed',!plan);$('planTab').setAttribute('aria-pressed',plan);
  for(const id of ['board','bottom','players','target'])$(id).hidden=plan;
@@ -243,6 +335,7 @@ function renderDuel(){
 }
 
 function setupPlan(){
+ $('discipline').value=gameType();
  const n=s.count;
  $('few').hidden=n>=2;
  for(const el of ['planOpts','planInfo','scroll'])$(el).hidden=n<2;
@@ -457,7 +550,7 @@ function snapshot(id,closing=false){
   delete s.live[id];return
  }
  if(s.removedLive?.[id])return;
- const rec={uid:current||Date.now()+'-'+Math.random().toString(36).slice(2),time:!closing&&pos>=0?s.history[pos].time:Date.now(),names:s.names.slice(0,n),points:totals(id).slice(0,n),manual:s.scores.slice(0,n),entries,size:id==='duel'?entries.length:entries.length?games.length:0,kind:!entries.length?'Freies Spiel':id==='duel'?'Wechselanstoß':id[1]==='1'?'Einzel + Doppel':'Einzel',goal:s.goal};
+ const rec={type:gameType(id),uid:current||Date.now()+'-'+Math.random().toString(36).slice(2),time:!closing&&pos>=0?s.history[pos].time:Date.now(),names:s.names.slice(0,n),points:totals(id).slice(0,n),manual:s.scores.slice(0,n),entries,size:id==='duel'?entries.length:entries.length?games.length:0,kind:!entries.length?'Freies Spiel':id==='duel'?'Wechselanstoß':id[1]==='1'?'Einzel + Doppel':'Einzel',goal:s.goal};
  if(pos>=0)s.history[pos]=rec;else s.history.unshift(rec);
  if(closing)delete s.live[id];else s.live[id]=rec.uid
 }
@@ -478,7 +571,7 @@ function closedAt(r){
  return new Date(r.time).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
 }
 function askFinish(){
- $('finishNames').textContent=s.names.slice(0,s.count).map((name,i)=>name+'  '+totals()[i]).join(' · ');
+ $('finishNames').textContent=disciplines[gameType()]+' · '+s.names.slice(0,s.count).map((name,i)=>name+'  '+totals()[i]).join(' · ');
  $('finishInfo').textContent=(s.count===2&&s.duel?.length)||Object.values(s.results?.[active()]||{}).some(Boolean)
   ?'Der Gesamtstand und die gespielten Begegnungen werden archiviert.'
   :'Nur die angezeigten Zählerstände werden als freies Spiel archiviert.';
@@ -514,7 +607,7 @@ $('confirmRemove').onclick=()=>{
 function showHistory(){
  selectTab(false);$('arenaTab').setAttribute('aria-pressed',false);
  $('pastTab').setAttribute('aria-pressed',true);
- for(const id of ['players','target','board','bottom'])$(id).hidden=true;
+ for(const id of ['players','target','typeLabel','board','bottom'])$(id).hidden=true;
  const area=$('history');area.hidden=false;area.replaceChildren();
  const records=[...(s.history||[])].sort((a,b)=>b.time-a.time);
  node(area,'h2','Vergangene Partien · '+records.length);
@@ -522,12 +615,13 @@ function showHistory(){
  for(const r of records){
   const d=node(area,'details',''),head=node(d,'summary','');
   node(head,'span',titleFor(r),'gameName');
-  node(head,'span','Abgeschlossen am '+closedAt(r)+' Uhr'+' · '+r.kind+(r.size?' · '+r.entries.length+' / '+r.size+' Begegnungen':'')+(r.goal?' · Ziel '+r.goal:''),'stamp');
+  node(head,'span','Abgeschlossen am '+closedAt(r)+' Uhr · '+(disciplines[r.type]||'Ohne Angabe')+' · '+r.kind+(r.size?' · '+r.entries.length+' / '+r.size+' Begegnungen':'')+(r.goal?' · Ziel '+r.goal:''),'stamp');
   const rank=node(head,'div','','rank');
   r.names.map((name,i)=>({name,score:r.points[i],i})).sort((a,b)=>b.score-a.score).forEach(({name,score,i})=>{
     const chip=node(rank,'b',name+'  ·  '+score);chip.style.color=colors[i]
   });
   const actions=node(d,'div','','archiveActions');
+  archiveType(actions,r);
   const remove=node(actions,'button','Partie löschen');
   remove.setAttribute('aria-label','Partie löschen: '+titleFor(r)+' · '+closedAt(r));
   remove.onclick=()=>askRemove(r);

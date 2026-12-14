@@ -122,3 +122,37 @@ summary{cursor:pointer} .rank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12p
 #duelNote{color:#9df2d2;font-weight:700;min-width:0}
 #duelNote select{border:1px solid #67bfaa;max-width:22vw;text-overflow:ellipsis}
 #scroll button.win:disabled{opacity:1;cursor:default}
+
+header{flex-wrap:wrap}
+#typeLabel{margin-left:auto}
+#ranking{display:flex;flex-direction:column;min-height:0;flex:1}
+.rankTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rankTop h2{margin:0}
+.rankTop nav{flex-wrap:wrap}
+.rankTop button[aria-pressed=true]{background:#9df2d2;color:#092820}
+.rankMeta,#ranking small{color:#b4cadb;font-size:14px;margin:10px 0}
+.rankScroll{min-height:0;overflow:auto;background:#121e2a;border-radius:16px}
+#ranking th,#ranking td{width:auto;text-align:center;padding:12px 5px}
+#ranking th:first-child{width:7%}
+#ranking th:nth-child(2),#ranking td:nth-child(2){width:26%;text-align:left;font-weight:700}
+#ranking th:nth-child(6){width:16%}
+#ranking td:nth-child(4){color:#9df2d2;font-weight:750}
+#ranking tr.leader{background:#193b3c;box-shadow:inset 4px 0 #9df2d2}
+#ranking .leader td:first-child{color:#ffc574;font-weight:bold}
+.archiveActions{gap:12px;flex-wrap:wrap}
+@media(max-width:1440px){
+ header{gap:6px}
+ #tabs{gap:3px}
+ #tabs button{padding:0 9px;font-size:15px}
+ #numbers{gap:5px}
+ #numbers button{min-width:40px;padding:0 7px}
+ #typeLabel,#target{gap:4px}
+ header select{padding:0 6px}
+ .ball,.group span{display:none}
+}
+@media(max-width:1190px){
+ header .brand{width:100%;justify-content:space-between}
+ #typeLabel{margin-left:0}
+ #tabs button{font-size:14px}
+ #ranking th{font-size:13px}
+}

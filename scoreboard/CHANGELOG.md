@@ -1,3 +1,9 @@
+## 1.2.0
+
+- Neuer Reiter „Ewige Rangliste“ mit Gesamtwertung und Filtern nach Spielart.
+- 8-Ball, 9-Ball, 10-Ball und 14/1 am Zähler und im Spielplan auswählbar.
+- Spielart im Archiv nachträglich ergänzen oder korrigieren.
+
 ## 1.1.0
 
 - Fortlaufende Zweierserie mit Wechselanstoß, frei wählbarem Anstoß und Siegerkorrektur.

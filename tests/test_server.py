@@ -79,6 +79,16 @@ class Tests(unittest.TestCase):
         for override in ({"duelNext":2},{"duel":None},{"duel":[{"breaker":0,"side":3}]}):
             self.request({"revision":1,"data":dict(state,**override)},status=422)
 
+    def test_disciplines(self):
+        self.request({"revision":-1})
+        self.past["types"]={"duel":"14/1","free":"8","4101":"10"}
+        self.past["history"][0]["type"]="9"
+        self.request({"revision":0,"data":self.past})
+        self.assertEqual(self.request({"revision":-1})["data"],self.past)
+        self.request({"revision":1,"data":dict(self.past,types={"duel":"5"})},status=422)
+        self.past["history"][0]["type"]="invalid"
+        self.request({"revision":1,"data":self.past},status=422)
+
     def test_ingress(self):
         self.request({},status=403,REMOTE_ADDR="127.0.0.1",HTTP_X_FORWARDED_FOR=server.INGRESS)
         self.request({},status=403,HTTP_X_SCOREBOARD="")

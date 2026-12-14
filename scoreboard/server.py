@@ -58,6 +58,9 @@ def valid_plan(key):
     return isinstance(key,str) and re.fullmatch(r"[3-6][01][0-5][0-5]",key) is not None
 
 
+DISCIPLINES = ("8","9","10","14/1")
+
+
 def valid_state(data):
     if not isinstance(data,dict):
         return False
@@ -65,6 +68,12 @@ def valid_state(data):
             and valid_names(data.get("names"),6) and valid_scores(data.get("scores"),6)
             and type(data.get("goal")) is int and 0 <= data["goal"] <= 9999
             and isinstance(data.get("history",[]),list)):
+        return False
+    types=data.get("types",{})
+    if not isinstance(types,dict) or any(
+        (key not in ("free","duel") and not valid_plan(key)) or value not in DISCIPLINES
+        for key,value in types.items()
+    ):
         return False
     if "duelNext" in data and (type(data["duelNext"]) is not int or data["duelNext"] not in (0,1)):
         return False
@@ -99,6 +108,8 @@ def valid_state(data):
             return False
     for record in data.get("history",[]):
         if not isinstance(record,dict) or not isinstance(record.get("names"),list):
+            return False
+        if "type" in record and record["type"] not in DISCIPLINES:
             return False
         n=len(record["names"])
         if not (1<=n<=6 and valid_names(record["names"],n)

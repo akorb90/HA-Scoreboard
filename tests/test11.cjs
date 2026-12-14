@@ -44,3 +44,35 @@ closeGame();assert.equal(s.history[0].entries.map(x=>x.g).join(),'011,011');
 assert.equal(s.history[0].points.join(),'14,2');assert.equal(nextBreaker(),0);
 assert(!s.duel);assert(!s.duelNext);assert.equal(totals()[0],0);
 `,ctx);console.log('Two-player rotation, correction, undo, reload and archive OK')
+
+vm.runInContext(`
+s=JSON.parse(JSON.stringify(initial));s.count=2;s.names[0]='Ada';s.names[1]='Bea';
+assert.equal(gameType(),'8');
+$('discipline').onchange({target:{value:'14/1'}});
+s=read();assert.equal(gameType(),'14/1');
+s.scores[0]=50;s.scores[1]=27;closeGame();
+assert.equal(s.history[0].type,'14/1');
+s.names[0]='  ADA ';s.names[1]='bea';setType(active(),'9');
+s.scores[0]=3;s.scores[1]=3;closeGame();
+const old={names:['Bea','Ada'],points:[7,3],entries:[],uid:'old',time:1,kind:'Einzel'};
+s.history.push(old);
+const all=standings(s.history);
+assert.equal(all.counted,3);assert.equal(all.rows.length,2);
+assert(all.rows.every(p=>p.rank===1&&p.draws===1&&p.wins===1&&p.losses===1));
+assert.equal(standings(s.history,'unknown').counted,1);
+assert.equal(standings(s.history,'14/1').rows[0].name,'Ada');
+assert.equal(standings(s.history,'8').counted,0);
+const container=document.createElement("div");archiveType(container,old);
+const choice=container.children[0].children[0];choice.value='10';choice.onchange();
+assert.equal(read().history[2].type,'10');
+assert.equal(standings(s.history,'10').rows[0].name,'Bea');
+showRanking();assert(!$('ranking').hidden&&$('history').hidden);
+showHistory();askRemove(old);$('confirmRemove').onclick();
+assert.equal(standings(read().history).counted,2);
+const invalid=[['A'],['A','a'],['','B'],['A','B']].map(names=>({names,points:names.map(()=>0),entries:[]}));
+assert.equal(standings(invalid).skipped,4);
+const multi=standings([{names:['A','B','C'],points:[3,3,1],entries:[]}]);
+assert.equal(multi.rows.find(p=>p.name==='C').losses,1);
+s.count=3;assert.equal(gameType(),'8');setType('3001','10');assert.equal(gameType(),'10');
+s.count=2;assert.equal(gameType(),'9');
+`,ctx);console.log('Discipline selection, historical edits, ranking filters, ties and deletion OK')

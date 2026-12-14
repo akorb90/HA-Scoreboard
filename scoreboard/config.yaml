@@ -1,8 +1,8 @@
 name: Scoreboard
 slug: scoreboard
 url: https://github.com/akorb90/HA-Scoreboard
-version: "1.1.0"
-description: "Billardzähler, Spielpläne und Archiv für 1–6 Spieler mit MariaDB"
+version: "1.2.0"
+description: "Billardzähler, Spielpläne, Rangliste und Archiv für 1–6 Spieler mit MariaDB"
 arch:
   - aarch64
   - amd64

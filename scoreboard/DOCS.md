@@ -38,3 +38,15 @@ Die V11-Größengrenze beträgt 3.500.000 Byte für Partie und Archiv zusammen. 
 Bestehende Tablet-Automationen, die den URL-Teil `/dashboard-scoreboard` überprüfen, bei Bedarf auf den tatsächlich angezeigten neuen Seitenpfad anpassen. Keine temporäre Ingress-Sitzungsadresse fest eintragen.
 
 [Lokale Apps](https://contributors.home-assistant.io/apps/first-app/) · [App-Konfiguration](https://contributors.home-assistant.io/apps/reference/configuration/)
+
+## Spielart und ewige Rangliste
+
+Am Zähler oder im Spielplan die Spielart auswählen. 8-Ball ist voreingestellt. Jede Spielplanvariante merkt sich die letzte Auswahl. Ältere Archivdaten bleiben ohne Angabe, bis die Spielart im aufgeklappten Archiveintrag ergänzt wird. Das Ändern der Spielart beeinflusst weder Punkte noch Anstoß.
+
+Die Rangliste wertet jeden Archiveintrag genau einmal anhand des Gesamtstands aus. Einzelne Begegnungen innerhalb eines Spielplans zählen nicht zusätzlich. Vollständig ausgefüllte Spielpläne erscheinen bereits vor dem Reset im Archiv. Nach Korrekturen und Löschungen wird die Rangliste aus dem aktuellen Archiv neu berechnet.
+
+- Ein alleiniger Höchststand zählt als Sieg. Bei geteiltem ersten Platz erhalten die Führenden ein Remis. Alle anderen erhalten eine Niederlage.
+- Sortiert wird nach Siegen und dann nach Siegquote (Siege geteilt durch gewertete Partien). Gleiche Werte teilen sich den Platz.
+- Groß- und Kleinschreibung und überzählige Leerzeichen spielen beim Namensvergleich keine Rolle. Für verschiedene Personen dauerhaft unterschiedliche Namen verwenden. Auch Standardnamen wie „Spieler 1“ werden zusammengefasst.
+- Ohne Wertung bleiben Solopartien, leere oder doppelte Namen innerhalb einer Partie und freie Spiele mit ausschließlich null Punkten.
+- Die Gesamtwertung umfasst auch alte Einträge ohne Spielart. Die Filter zeigen nur die jeweilige Auswahl.

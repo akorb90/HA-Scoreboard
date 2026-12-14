@@ -9,11 +9,12 @@
 <dialog id="conflict"><h2>Spielstand auf anderem Gerät geändert</h2><p>Die lokale Änderung wurde nicht übertragen. Du kannst sie vor dem Neuladen sichern.</p><button id="exportLocal">Sicherung</button> <button id="useRemote">Serverstand laden</button></dialog>
 <main>
 <header>
-<div class="brand"><b class="ball">8</b><nav id="tabs"><button id="arenaTab" aria-pressed="true">Zähler</button><button id="planTab" aria-pressed="false">Spielpläne</button><button id="pastTab" aria-pressed="false">Vergangene Partien</button></nav><span id="db" role="status"></span></div>
+<div class="brand"><b class="ball">8</b><nav id="tabs"><button id="arenaTab" aria-pressed="true">Zähler</button><button id="planTab" aria-pressed="false">Spielpläne</button><button id="pastTab" aria-pressed="false">Vergangene Partien</button><button id="rankTab" aria-pressed="false">Ewige Rangliste</button></nav><span id="db" role="status"></span></div>
 <div class="group" id="players"><span>Spieler</span><nav id="numbers" aria-label="Spieleranzahl"></nav></div>
+<label id="typeLabel">Spielart <select id="discipline"></select></label>
 <label id="target">Ziel <select id="goal"></select></label>
 </header>
-<section hidden id="history"></section><section id="board"></section>
+<section hidden id="ranking"></section><section hidden id="history"></section><section id="board"></section>
 <footer id="bottom"><button id="undo">↶ &nbsp; Rückgängig</button><label hidden id="duelNote"></label><span id="note"></span><button id="reset">Abschließen &amp; Reset</button></footer>
 <section id="plans" hidden>
 <div hidden id="few" class="info"><span id="hintFew"></span><button id="backCount">Zum Zähler</button></div>
@@ -40,7 +41,7 @@
 <dialog id="removeGame" aria-labelledby="removeHeading">
 <h2 id="removeHeading">Partie endgültig löschen?</h2>
 <p id="deleteTitle"></p><p id="deleteDate"></p>
-<p>Der Archiv­eintrag mit allen zugehörigen Ergebnissen wird für alle Geräte gelöscht. Das kann nicht rückgängig gemacht werden. Die laufende Partie bleibt unverändert.</p>
+<p>Der Archiv­eintrag mit allen zugehörigen Ergebnissen wird für alle Geräte gelöscht. Das kann nicht rückgängig gemacht werden. Die Rangliste wird neu berechnet. Die laufende Partie bleibt unverändert.</p>
 <div class="opts"><button autofocus id="cancelRemove">Abbrechen</button><button id="confirmRemove">Endgültig löschen</button></div></dialog>
 <script src="./scoreboard.js"></script>
 </html>
