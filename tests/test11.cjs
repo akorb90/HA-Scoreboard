@@ -26,3 +26,21 @@ askRemove(live);$('confirmRemove').onclick();assert.equal(totals().join(),values
 assert.equal(s.history.length,1);closeGame();assert.equal(read().history.length,1)
 s.scores[0]=15;closeGame();assert.equal(read().history.length,2)
 `,ctx);console.log("Free games, scoreless closure, names, date, archive cancellation, deletion, live protection OK")
+vm.runInContext(`
+s=JSON.parse(JSON.stringify(initial));s.count=2;refresh();selectTab(true);
+assert(!$('scroll').hidden&&$('few').hidden);
+const winner=(row,side)=>$('rows').children[row].children[3].children[side-1].onclick();
+const choose=(row,p)=>{const pick=$('rows').children[row].children[2].children[0];pick.value=String(p);pick.onchange()};
+choose(0,1);winner(0,1);assert.equal(nextBreaker(),0);
+winner(0,1);s=read();selectTab(true);assert.equal(nextBreaker(),1);
+assert.equal(totals().slice(0,2).join(),'2,0');
+winner(2,2);assert.equal(totals().slice(0,2).join(),'1,1');
+winner(1,1);assert.equal(nextBreaker(),0);assert.equal(s.duel.length,1);
+choose(0,1);winner(0,2);assert.equal(nextBreaker(),0);
+s.count=4;assert.equal(totals()[1],0);s.count=2;selectTab(false);
+assert.equal($('duelNote').children[1].value,'0');
+s.scores[0]=14;refresh();assert.equal(nextBreaker(),0);
+closeGame();assert.equal(s.history[0].entries.map(x=>x.g).join(),'011,011');
+assert.equal(s.history[0].points.join(),'14,2');assert.equal(nextBreaker(),0);
+assert(!s.duel);assert(!s.duelNext);assert.equal(totals()[0],0);
+`,ctx);console.log('Two-player rotation, correction, undo, reload and archive OK')

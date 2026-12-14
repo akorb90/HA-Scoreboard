@@ -23,6 +23,7 @@ Entweder das Passwortfeld in der App verwenden oder die Datei `example.env` ausg
 ## Bedienung
 
 - Namen antippen, Teilnehmerzahl und optional ein Ziel wählen. Plus und Minus ändern den Stand um eins. Für 14/1 den Punktestand antippen und die Punktzahl eingeben.
+- Zu zweit den ersten Anstoß unten am Zähler oder im Spielplan wählen. In der obersten Zeile auf den Sieger tippen. Jeder Sieg zählt einen Punkt und der Anstoß wechselt unabhängig vom Sieger. Die Serie läuft bis zum Abschluss. Die letzte Wertung kann durch erneutes Tippen zurückgenommen werden. In älteren Zeilen lassen sich Sieger und tatsächlicher Anstoß korrigieren. Manuelle Punkte und 14/1-Eingaben wechseln den Anstoß nicht.
 - Ab drei Spielern im Spielplan die Startpaarung wählen. Doppel sind mit vier oder sechs Spielern verfügbar. Automatische Anstöße orientieren sich am ersten Anstoß und sollen bei den persönlichen Einsätzen möglichst wechseln. Die Auswahl lässt sich pro Begegnung ändern.
 - Auf Sieger oder Team tippen. Erneutes Tippen hebt die Wertung auf. Die gewonnene Begegnung zählt für jeden Sieger einen Punkt zusätzlich zum manuellen Stand. Spielpläne behalten ihre eigenen Ergebnisse.
 - „Abschließen & Reset“ archiviert den aktuellen Stand auch ohne Paarungen und setzt die Zähler sowie den aktiven Plan nach Bestätigung zurück. Andere Varianten bleiben erhalten. Vollständig ausgefüllte Pläne erscheinen bereits im Archiv. Mit dem Abschluss wird der Eintrag aktualisiert.

@@ -14,16 +14,16 @@
 <label id="target">Ziel <select id="goal"></select></label>
 </header>
 <section hidden id="history"></section><section id="board"></section>
-<footer id="bottom"><button id="undo">↶ &nbsp; Rückgängig</button><span id="note"></span><button id="reset">Abschließen &amp; Reset</button></footer>
+<footer id="bottom"><button id="undo">↶ &nbsp; Rückgängig</button><label hidden id="duelNote"></label><span id="note"></span><button id="reset">Abschließen &amp; Reset</button></footer>
 <section id="plans" hidden>
 <div hidden id="few" class="info"><span id="hintFew"></span><button id="backCount">Zum Zähler</button></div>
 <div class="opts" id="planOpts">
 <label>Teilnehmer<b style="display:grid;align-items:center;min-height:44px;color:white" id="roster"></b></label>
-<label>Variante<select id="kind"><option value="0">Einzel</option><option value="1">Einzel + Doppel</option></select></label>
-<label>Startpaarung<select id="pair"></select></label>
+<label id="kindLabel">Variante<select id="kind"><option value="0">Einzel</option><option value="1">Einzel + Doppel</option></select></label>
+<label id="pairLabel">Startpaarung<select id="pair"></select></label>
 <button id="clear">Abschließen</button>
 </div>
-<div class="info" id="planInfo"><span id="summary"></span><small class="tip">Anstoß möglichst bei jedem zweiten Einsatz.</small><button id="next">Zur nächsten Partie ↓</button></div>
+<div class="info" id="planInfo"><span id="summary"></span><small id="planTip" class="tip">Anstoß möglichst bei jedem zweiten Einsatz.</small><button id="next">Zur nächsten Partie ↓</button></div>
 <div id="scroll"><table><thead><tr><th>Nr.</th><th>Begegnung</th><th>Anstoß wählen</th><th>Sieger auswählen</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 <dialog id="pad">

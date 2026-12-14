@@ -112,7 +112,7 @@ six.forEach(i=>{
  a.innerHTML=`<label class="who"><b class="num">${i+1}</b><input maxlength="24" aria-label="Name Spieler ${i+1}"><svg viewBox="0 0 24 24"><path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4"/></svg></label><div class="controls"><button aria-label="Minus Spieler ${i+1}">−</button><output tabindex="0" role="button" aria-label="Punkte eingeben für Spieler ${i+1}"></output><button class="plus" aria-label="Plus Spieler ${i+1}">+</button></div><div class="progress"></div>`;
  const input=a.querySelector('input');input.value=s.names[i];input.onfocus=()=>input.select();
  input.oninput=()=>{s.names[i]=input.value;save()};
- input.onblur=()=>{input.value=s.names[i]=input.value.trim()||'Spieler '+(i+1);save()};
+ input.onblur=()=>{input.value=s.names[i]=input.value.trim()||'Spieler '+(i+1);duelNote();save()};
  input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
  a.querySelectorAll('button').forEach((el,j)=>el.onclick=()=>{remember();s.scores[i]+=j?1:-1;refresh()});
  const score=a.querySelector('output');score.onclick=()=>showPad(i);
@@ -128,6 +128,7 @@ function refresh(write=true){
  $('board').className='n'+s.count;
  $('goal').value=s.goal;
  $('undo').disabled=!stack.length;
+ $('note').hidden=s.count===2;duelNote();
  $('note').textContent='Für 14/1 den Punktestand antippen';
  for(const [id,index] of [['numbers',s.count-1]])[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
  const pts=totals(),visible=pts.slice(0,s.count),max=Math.max(...visible);
@@ -182,14 +183,79 @@ function selectTab(plan){
 }
 $('arenaTab').onclick=()=>selectTab(false);
 $('planTab').onclick=()=>selectTab(true);
+// Completed racks retain their actual breaker. Only the next one is inferred.
+function nextBreaker(){
+ const last=s.duel?.at(-1);
+ return s.duelNext??(last?1-last.breaker:0)
+}
+function duelPicker(parent,match,index){
+ const pick=node(parent,'select','');
+ pick.setAttribute('aria-label','Anstoß Partie '+(index+1));
+ for(let p=0;p<2;p++)pick.add(new Option(s.names[p],p));
+ pick.value=String(match?match.breaker:nextBreaker());
+ pick.onchange=()=>{
+  if(match)match.breaker=Number(pick.value);
+  else s.duelNext=Number(pick.value);
+  refresh();
+  if(!$('plans').hidden)renderDuel()
+ }
+}
+function duelNote(){
+ const label=$('duelNote');
+ label.hidden=s.count!==2;
+ if(label.hidden)return;
+ label.replaceChildren();
+ node(label,'span','Anstoß · Partie '+((s.duel?.length||0)+1));
+ duelPicker(label,null,s.duel?.length||0)
+}
+function renderDuel(){
+ const games=s.duel||[],box=$('rows');
+ box.replaceChildren();
+ const points=totals();
+ $('summary').textContent='Partie '+(games.length+1)+' · Stand '+points[0]+' : '+points[1];
+ $('next').disabled=false;
+ for(let i=games.length;i>=0;i--){
+  const match=games[i],row=box.insertRow();
+  if(!match)row.className='current';
+  row.insertCell().textContent=i+1;
+  row.insertCell().textContent=s.names.slice(0,2).join(' – ');
+  duelPicker(row.insertCell(),match,i);
+  const cell=row.insertCell();
+  for(let side of [1,2]){
+   const win=node(cell,'button',s.names[side-1]);
+   const selected=match?.side===side;
+   win.setAttribute('aria-pressed',selected);
+   win.setAttribute('aria-label','Partie '+(i+1)+' · Sieg für '+s.names[side-1]);
+   if(selected)win.className='win';
+   if(selected&&i!==games.length-1)win.disabled=true;
+   win.onclick=()=>{
+    if(!match){
+     (s.duel??=[]).push({breaker:nextBreaker(),side});
+     delete s.duelNext
+    }else if(!selected)match.side=side;
+    else if(i===games.length-1){
+     s.duelNext=games.pop().breaker
+    }
+    refresh();renderDuel()
+   }
+  }
+ }
+}
+
 function setupPlan(){
  const n=s.count;
- $('few').hidden=n>=3;
- for(const el of ['planOpts','planInfo','scroll'])$(el).hidden=n<3;
+ $('few').hidden=n>=2;
+ for(const el of ['planOpts','planInfo','scroll'])$(el).hidden=n<2;
  $('rows').replaceChildren();$('pair').replaceChildren();
- if(n<3){
-  $('hintFew').textContent=s.names.slice(0,n).join(' · ')+' — Für Spielpläne bitte mindestens 3 Spieler am Zähler wählen.';
+ if(n<2){
+  $('hintFew').textContent=s.names.slice(0,n).join(' · ')+' — Für Spielpläne bitte mindestens 2 Spieler am Zähler wählen.';
   return
+ }
+ $('pairLabel').hidden=$('kindLabel').hidden=n===2;
+ $('planTip').textContent=n===2?'Wechselanstoß · Sieger antippen':'Anstoß möglichst bei jedem zweiten Einsatz.';
+ if(n===2){
+  $('roster').textContent='2 Spieler · Wechselanstoß';
+  renderDuel();$('scroll').scrollTop=0;return
  }
  const id=active();
  $('roster').textContent=n+' Spieler';
@@ -358,7 +424,8 @@ function renderPlan(){
 
 function active(){
  const id=s.planByCount?.[s.count]||s.plan;
- if(s.count<3)return 'free';
+ if(s.count===2)return 'duel';
+ if(s.count<2)return 'free';
  if(id?.[0]===String(s.count)){
   if(Object.hasOwn(schedules,id))return id;
   const single=s.count+'0'+id.slice(2);
@@ -368,6 +435,7 @@ function active(){
 }
 function totals(id=active()){
  const points=[...s.scores];
+ if(id==='duel')for(const rack of s.duel||[])points[rack.side-1]++;
  const games=schedules[id]||[];
  games.forEach((g,i)=>{
   const side=s.results?.[id]?.[i];
@@ -379,7 +447,7 @@ function totals(id=active()){
 }
 function snapshot(id,closing=false){
  const games=schedules[id]||[], results=s.results?.[id]||{};
- const entries=games.flatMap((g,i)=>results[i]?[{num:i+1,g:g.slice(0,-1)+breakFor(id,i),side:results[i]}]:[]);
+ const entries=id==='duel'?(s.duel||[]).map(({breaker,side},i)=>({num:i+1,g:'01'+breaker,side})):games.flatMap((g,i)=>results[i]?[{num:i+1,g:g.slice(0,-1)+breakFor(id,i),side:results[i]}]:[]);
  const n=s.count;
  s.history??=[];
  s.live??={};
@@ -389,12 +457,14 @@ function snapshot(id,closing=false){
   delete s.live[id];return
  }
  if(s.removedLive?.[id])return;
- const rec={uid:current||Date.now()+'-'+Math.random().toString(36).slice(2),time:!closing&&pos>=0?s.history[pos].time:Date.now(),names:s.names.slice(0,n),points:totals(id).slice(0,n),manual:s.scores.slice(0,n),entries,size:entries.length?games.length:0,kind:!entries.length?'Freies Spiel':id[1]==='1'?'Einzel + Doppel':'Einzel',goal:s.goal};
+ const rec={uid:current||Date.now()+'-'+Math.random().toString(36).slice(2),time:!closing&&pos>=0?s.history[pos].time:Date.now(),names:s.names.slice(0,n),points:totals(id).slice(0,n),manual:s.scores.slice(0,n),entries,size:id==='duel'?entries.length:entries.length?games.length:0,kind:!entries.length?'Freies Spiel':id==='duel'?'Wechselanstoß':id[1]==='1'?'Einzel + Doppel':'Einzel',goal:s.goal};
  if(pos>=0)s.history[pos]=rec;else s.history.unshift(rec);
  if(closing)delete s.live[id];else s.live[id]=rec.uid
 }
 function closeGame(){
- const id=active();snapshot(id,true);if(s.removedLive)delete s.removedLive[id];
+ const id=active();snapshot(id,true);
+ if(id==='duel'){delete s.duel;delete s.duelNext}
+ if(s.removedLive)delete s.removedLive[id];
  if(s.results)delete s.results[id];if(s.breaks)delete s.breaks[id];if(s.playedBreaks)delete s.playedBreaks[id];if(s.rotationPaths)delete s.rotationPaths[id];
  s.scores.fill(0);stack=[];refresh();selectTab(false)
 }
@@ -409,7 +479,7 @@ function closedAt(r){
 }
 function askFinish(){
  $('finishNames').textContent=s.names.slice(0,s.count).map((name,i)=>name+'  '+totals()[i]).join(' · ');
- $('finishInfo').textContent=Object.values(s.results?.[active()]||{}).some(Boolean)
+ $('finishInfo').textContent=(s.count===2&&s.duel?.length)||Object.values(s.results?.[active()]||{}).some(Boolean)
   ?'Der Gesamtstand und die gespielten Begegnungen werden archiviert.'
   :'Nur die angezeigten Zählerstände werden als freies Spiel archiviert.';
  $('ask').showModal()

@@ -66,6 +66,15 @@ def valid_state(data):
             and type(data.get("goal")) is int and 0 <= data["goal"] <= 9999
             and isinstance(data.get("history",[]),list)):
         return False
+    if "duelNext" in data and (type(data["duelNext"]) is not int or data["duelNext"] not in (0,1)):
+        return False
+    if not isinstance(data.get("duel",[]),list):
+        return False
+    for rack in data.get("duel",[]):
+        if not (isinstance(rack,dict) and type(rack.get("breaker")) is int
+                and rack["breaker"] in (0,1) and type(rack.get("side")) is int
+                and rack["side"] in (1,2)):
+            return False
     if "plan" in data and not valid_plan(data["plan"]):
         return False
     for field in ("planByCount","results","breaks","playedBreaks","rotationPaths","live","removedLive"):
@@ -93,8 +102,9 @@ def valid_state(data):
             return False
         n=len(record["names"])
         if not (1<=n<=6 and valid_names(record["names"],n)
-                and valid_scores(record.get("manual"),n) and valid_scores(record.get("points"),n,10100)
-                and isinstance(record.get("entries"),list) and type(record.get("time")) is int
+                and valid_scores(record.get("manual"),n) and isinstance(record.get("entries"),list)
+                and valid_scores(record.get("points"),n,max(10100,9999+len(record["entries"])))
+                and type(record.get("time")) is int
                 and isinstance(record.get("uid"),str) and isinstance(record.get("kind"),str)):
             return False
         for match in record["entries"]:

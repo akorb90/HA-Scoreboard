@@ -118,3 +118,7 @@ summary{cursor:pointer} .rank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12p
 #ask,#removeGame{width:min(510px,94vw);line-height:1.45}
 #removeGame .opts{justify-content:space-between;flex-wrap:wrap}
 @media(max-width:850px){#note{display:none}}
+
+#duelNote{color:#9df2d2;font-weight:700;min-width:0}
+#duelNote select{border:1px solid #67bfaa;max-width:22vw;text-overflow:ellipsis}
+#scroll button.win:disabled{opacity:1;cursor:default}

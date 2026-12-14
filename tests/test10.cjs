@@ -61,5 +61,5 @@ assert.equal(s.history.length,55)
 s.names[0]='N';assert.equal(read().history[0].names[0],'Test A')
 s.scores[0]=18;closeGame();assert.equal(s.history[0].points[0],18);
 showHistory()
-for(s.count of [1,2]){selectTab(true);assert($('scroll').hidden&&!$('few').hidden)}
+for(s.count of [1]){selectTab(true);assert($('scroll').hidden&&!$('few').hidden)}
 `,ctx);console.log('OK')

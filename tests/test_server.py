@@ -70,6 +70,15 @@ class Tests(unittest.TestCase):
         self.app=server.make_app(server.Board(self.factory,True))
         self.assertEqual(self.request({"revision":-1})["data"],self.past)
 
+    def test_duel(self):
+        state=dict(self.live,count=2,duel=[{"breaker":1,"side":2}],duelNext=0)
+        self.request({"revision":-1})
+        self.request({"revision":0,"data":state})
+        self.app=server.make_app(server.Board(self.factory))
+        self.assertEqual(self.request({"revision":-1})["data"],state)
+        for override in ({"duelNext":2},{"duel":None},{"duel":[{"breaker":0,"side":3}]}):
+            self.request({"revision":1,"data":dict(state,**override)},status=422)
+
     def test_ingress(self):
         self.request({},status=403,REMOTE_ADDR="127.0.0.1",HTTP_X_FORWARDED_FOR=server.INGRESS)
         self.request({},status=403,HTTP_X_SCOREBOARD="")
