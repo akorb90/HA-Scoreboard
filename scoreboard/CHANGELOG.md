@@ -1,3 +1,8 @@
+## 1.2.1
+
+- In jedem Namensfeld öffnet der Pfeil die alphabetische Liste aller Spieler aus der Gesamtwertung.
+- Bis zu zehn Namen sind gleichzeitig sichtbar. Weitere Namen lassen sich durch Scrollen erreichen. Direkte Eingabe bleibt möglich.
+
 ## 1.2.0
 
 - Neuer Reiter „Ewige Rangliste“ mit Gesamtwertung und Filtern nach Spielart.

@@ -76,3 +76,28 @@ assert.equal(multi.rows.find(p=>p.name==='C').losses,1);
 s.count=3;assert.equal(gameType(),'8');setType('3001','10');assert.equal(gameType(),'10');
 s.count=2;assert.equal(gameType(),'9');
 `,ctx);console.log('Discipline selection, historical edits, ranking filters, ties and deletion OK')
+
+vm.runInContext(`
+s=JSON.parse(JSON.stringify(initial));s.count=2;
+s.history=Array.from({length:14},(_,i)=>({names:['Name '+(i+1),'Ada'],type:i%2?'9':'8',points:[1,0],entries:[]}));
+rankingFilter='10';
+assert.equal(rankedNames().length,15);
+assert.equal(rankedNames()[0],'Ada');
+assert.equal(rankedNames()[14],'Name 14');
+const rect={top:100,bottom:144,right:450,width:310};
+window.innerHeight=800;window.innerWidth=1280;
+const card=$('board').children[0],entry=card.querySelector('input'),trigger=card.querySelector('.pickName');
+card.querySelector('.who').getBoundingClientRect=()=>rect;
+trigger.focus=()=>{};
+Object.getPrototypeOf(trigger).focus=()=>{};
+trigger.onclick();
+assert.equal($('playerMenu').children.length,15);
+assert.equal($('playerMenu').style.height,'442px');
+assert.equal(menuBounds(rect,3,1280,800).height,'134px');
+assert.equal(menuBounds({...rect,top:650,bottom:694},20,1280,800).top,'202px');
+assert(parseInt(menuBounds(rect,20,1280,420).height)<442);
+$('playerMenu').children[14].onclick();
+assert.equal(read().names[0],'Name 14');assert.equal(entry.value,'Name 14');assert($('playerMenu').hidden);
+entry.value='Neu';entry.oninput();entry.onblur();assert.equal(read().names[0],'Neu');
+s.history=[];trigger.onclick();assert.equal($('playerMenu').children.length,1);closePicker();
+`,ctx);console.log('Player picker: all disciplines, 15 names, ten visible, manual entry and empty list OK')

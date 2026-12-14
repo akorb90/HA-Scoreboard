@@ -156,3 +156,11 @@ header{flex-wrap:wrap}
  #tabs button{font-size:14px}
  #ranking th{font-size:13px}
 }
+
+.who .pickName{flex:none;display:grid;place-items:center;width:44px;min-height:44px;padding:0;background:#ffffff0b;border:1px solid #ffffff20}
+.who .pickName svg{display:block;color:var(--c);width:23px}
+.pickName[aria-expanded=true] svg{transform:rotate(180deg)}
+#playerMenu{position:fixed;z-index:10;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#152536;border:1px solid #476078;border-radius:12px;box-shadow:0 12px 32px #0009;scrollbar-color:#7793ad #152536}
+#playerMenu>*{display:block;width:100%;height:44px;min-height:44px;line-height:43px;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;background:transparent;border-radius:0;border-bottom:1px solid #ffffff12;font-size:16px}
+#playerMenu button:focus-visible,#playerMenu button:hover{background:#24494b;color:#9df2d2;outline-offset:-3px}
+#playerMenu span{font-size:14px;color:#b4cadb}

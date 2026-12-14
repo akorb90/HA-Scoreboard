@@ -30,6 +30,7 @@ async function call(data){
  }finally{clearTimeout(timer)}
 }
 function paint(){
+ closePicker();
  stack=[];
  for(const id of ['ask','pad','removeGame'])if($(id).open)$(id).close();
  [...$('board').children].forEach((a,i)=>a.querySelector('input').value=s.names[i]);
@@ -45,6 +46,7 @@ function save(){
  pump();return true
 }
 function conflict(){
+ closePicker();
  ready=false;document.querySelector('main').inert=true;$('conflict').showModal();status('Konflikt',true)
 }
 $('useRemote').onclick=()=>{forget();location.reload()};
@@ -107,15 +109,84 @@ function startDB(){
 
 for(let g of [0,1,2,3,4,5,6,7,8,9,10,11,15,25,50,75,100,125,150])$('goal').add(new Option(g||'Ohne Ziel',g));
 $('goal').onchange=e=>{s.goal=+e.target.value;refresh()};
+// A single floating list avoids clipping inside the player cards.
+let openPicker=null;
+function rankedNames(){
+ return standings(s.history||[]).rows.map(p=>p.name)
+  .sort((a,b)=>a.localeCompare(b,'de',{numeric:true,sensitivity:'base'}))
+}
+function closePicker(restore=false){
+ if(!openPicker)return;
+ const {trigger}=openPicker;
+ openPicker=null;
+ $('playerMenu').hidden=true;
+ trigger.setAttribute('aria-expanded','false');
+ if(restore)trigger.focus({preventScroll:true})
+}
+function menuBounds(rect,count,width,height){
+ const gap=6,edge=8,row=44;
+ const below=height-rect.bottom-gap-edge,above=rect.top-gap-edge;
+ const wanted=Math.min(10,Math.max(1,count));
+ const up=below<wanted*row+2&&above>below;
+ const rows=Math.max(1,Math.min(wanted,Math.floor(((up?above:below)-2)/row)));
+ const h=rows*row+2,w=Math.min(width-2*edge,Math.max(260,rect.width));
+ return {width:w+'px',height:h+'px',left:Math.max(edge,Math.min(rect.right-w,width-w-edge))+'px',
+  top:(up?rect.top-gap-h:rect.bottom+gap)+'px'}
+}
+function togglePicker(i,card,input,trigger){
+ const same=openPicker?.trigger===trigger;
+ closePicker();
+ if(same)return;
+ const menu=$('playerMenu'),names=rankedNames();
+ menu.replaceChildren();
+ menu.setAttribute('aria-label','Rangliste für Spieler '+(i+1));
+ if(!names.length)node(menu,'span','Noch keine Ranglisteneinträge');
+ for(const name of names){
+  const button=node(menu,'button',name);
+  button.title=name;
+  button.onclick=()=>{
+   s.names[i]=input.value=name;
+   closePicker(true);duelNote();save()
+  }
+ }
+ Object.assign(menu.style,menuBounds(card.querySelector('.who').getBoundingClientRect(),
+  names.length,window.innerWidth,window.innerHeight));
+ openPicker={trigger};
+ trigger.setAttribute('aria-expanded','true');
+ menu.hidden=false;menu.scrollTop=0;
+ if(names.length)menu.children[0].focus({preventScroll:true})
+}
+$('playerMenu').onkeydown=e=>{
+ const items=[...$('playerMenu').children],index=items.indexOf(e.target);
+ if(index<0)return;
+ const pos={ArrowDown:index+1,ArrowUp:index-1,Home:0,End:items.length-1}[e.key];
+ if(typeof pos==='number'){
+  e.preventDefault();items[Math.max(0,Math.min(items.length-1,pos))].focus()
+ }
+};
+function dismissPicker(e){
+ if(openPicker&&!$('playerMenu').contains(e.target)&&!openPicker.trigger.contains(e.target))closePicker()
+}
+window.addEventListener('pointerdown',dismissPicker,true);
+window.addEventListener('focusin',dismissPicker);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&openPicker){e.preventDefault();closePicker(true)}});
+window.addEventListener('resize',()=>closePicker());
+window.addEventListener('scroll',()=>closePicker());
+
 six.forEach(i=>{
  const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>{s.count=i+1;refresh()};$('numbers').append(b);
  const a=document.createElement('article');a.style.setProperty('--c',colors[i]);
- a.innerHTML=`<label class="who"><b class="num">${i+1}</b><input maxlength="24" aria-label="Name Spieler ${i+1}"><svg viewBox="0 0 24 24"><path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4"/></svg></label><div class="controls"><button aria-label="Minus Spieler ${i+1}">−</button><output tabindex="0" role="button" aria-label="Punkte eingeben für Spieler ${i+1}"></output><button class="plus" aria-label="Plus Spieler ${i+1}">+</button></div><div class="progress"></div>`;
+ a.innerHTML=`<div class="who"><b class="num">${i+1}</b><input maxlength="24" aria-label="Name Spieler ${i+1}"><button class="pickName" aria-label="Spieler ${i+1} aus Rangliste wählen" aria-expanded="false" aria-controls="playerMenu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div><div class="controls"><button aria-label="Minus Spieler ${i+1}">−</button><output tabindex="0" role="button" aria-label="Punkte eingeben für Spieler ${i+1}"></output><button class="plus" aria-label="Plus Spieler ${i+1}">+</button></div><div class="progress"></div>`;
  const input=a.querySelector('input');input.value=s.names[i];input.onfocus=()=>input.select();
+ const trigger=a.querySelector('.pickName');
+ trigger.onclick=()=>togglePicker(i,a,input,trigger);
  input.oninput=()=>{s.names[i]=input.value;save()};
  input.onblur=()=>{input.value=s.names[i]=input.value.trim()||'Spieler '+(i+1);duelNote();save()};
- input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
- a.querySelectorAll('button').forEach((el,j)=>el.onclick=()=>{remember();s.scores[i]+=j?1:-1;refresh()});
+ input.onkeydown=e=>{
+  if(e.key==='Enter')input.blur();
+  if(e.key==='ArrowDown'){e.preventDefault();togglePicker(i,a,input,trigger)}
+ };
+ a.querySelectorAll('.controls button').forEach((el,j)=>el.onclick=()=>{remember();s.scores[i]+=j?1:-1;refresh()});
  const score=a.querySelector('output');score.onclick=()=>showPad(i);
  score.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPad(i)}};
  $('board').append(a)
@@ -226,7 +297,7 @@ function refresh(write=true){
  a.style.display=i<s.count?'':'none';
  const x=pts[i],g=Number(s.goal),out=a.querySelector('output');
  out.textContent=x;out.style.setProperty('--sz',[0,33,30,21,16,13][String(x).length]+'cqw');
- a.querySelector('button').disabled=s.scores[i]===-9999;a.querySelector('.plus').disabled=s.scores[i]>=9999;
+ a.querySelector('.controls button').disabled=s.scores[i]===-9999;a.querySelector('.plus').disabled=s.scores[i]>=9999;
  let status=g&&x>=g?'Ziel erreicht':g&&x===g-1?'Matchball':s.count>1&&x===max&&visible.filter(y=>y===x).length===1?'Führt':'';
  a.querySelector('.progress').innerHTML=`<div class="info">${g?x+' / '+g:'Offenes Spiel'}<strong>${status}</strong></div>`+(!g?'':g<=15?'<div class="bar seg">'+Array.from({length:g},(_,k)=>'<i class="'+(k<x?'on':'')+'"></i>').join('')+'</div>':'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,x/g*100))+'%"></i></div>');
  })
@@ -265,6 +336,7 @@ $('add').onclick=()=>applyPoints(1);
 $('subtract').onclick=()=>applyPoints(-1);
 $('backCount').onclick=()=>selectTab(false);
 function selectTab(plan){
+ closePicker();
  $('ranking').hidden=true;$('rankTab').setAttribute('aria-pressed',false);
  $('typeLabel').hidden=false;$('discipline').value=gameType();
  $('history').hidden=true;$('pastTab').setAttribute('aria-pressed',false);if(!plan)refresh(false);
