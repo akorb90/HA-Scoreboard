@@ -1,0 +1,29 @@
+# HA Scoreboard
+
+Ein Billard-Punktezähler für 1–6 Spieler in der Home-Assistant-Seitenleiste. Die Oberfläche ist für 12-Zoll-Tablets im Querformat ausgelegt. Mehrere Geräte teilen sich einen Spielstand und das Archiv in MariaDB.
+
+[![Repository in Home Assistant hinzufügen](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fakorb90%2FHA-Scoreboard)
+
+## Funktionen
+
+- **Zähler** mit editierbaren Namen, Minus und Plus, optionalem Spielziel und Nummernblock für 14/1.
+- **Spielpläne** für 3–6 Spieler mit wählbarer Startpaarung. Einzel und bei 4 oder 6 Spielern auch Doppel. Die Anstoßvorschläge berücksichtigen die bisherigen Einsätze und lassen sich ändern.
+- **Ergebnisse** durch Antippen des Siegernamens oder Teams. Die Punkte erscheinen direkt auf dem Zähler.
+- **Archiv** für freie Partien und Spielpläne mit Abschlusszeit, Gesamtstand und Einzelbegegnungen. Löschen erfordert eine Bestätigung.
+
+## Installation
+
+Vorausgesetzt werden Home Assistant OS ab 2026.12 auf aarch64 oder amd64, Internetzugriff für den ersten Build und eine MariaDB-Datenbank mit eigenem Benutzer. Die App verwendet Home Assistant Ingress. Die Datenbankzugangsdaten bleiben im Backend.
+
+1. Oben auf den Button klicken und das Repository hinzufügen. Alternativ unter **Einstellungen → Apps → App installieren → ⋮ → Repositories** die URL `https://github.com/akorb90/HA-Scoreboard` eintragen.
+2. **Scoreboard** im App-Store installieren. HACS unterstützt diesen App-Typ nicht.
+3. Unter **Konfiguration** die Datenbankverbindung und das Passwort eintragen. Nur bei einer leeren neuen Datenbank die Initialisierung aktivieren.
+4. App starten und **In Seitenleiste anzeigen** aktivieren. Vor dem Spielen die Anzeige „MariaDB ✓“ prüfen.
+
+**Wechsel von der lokalen App oder V11** — Datenbank sichern, lokale App stoppen bzw. bisheriges Dashboard schließen. Die Repository-Version wird separat installiert. Die bisherigen Datenbankwerte erneut eintragen und die Initialisierung ausgeschaltet lassen. Vor dem Entfernen der alten Installation Spielstand und Archiv prüfen.
+
+[Konfiguration und Bedienung](scoreboard/DOCS.md) · [Änderungen](scoreboard/CHANGELOG.md) · [Fehler melden](https://github.com/akorb90/HA-Scoreboard/issues)
+
+## Entwicklung
+
+Die App liegt in `scoreboard/`. Tests und Beispieldaten liegen in `tests/`.
