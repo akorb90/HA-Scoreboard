@@ -87,7 +87,9 @@ tr.round td{background:#203241;color:#9df2d2;font-size:14px;font-weight:650}
 details{border-radius:16px;background:#142230;margin:10px 0;padding:16px}
 summary{cursor:pointer} .rank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .rank b{background:#0b1521;border-radius:10px;padding:10px 15px;font-size:19px}
-.stamp{color:#c4d2e2}#db:empty{display:none}#db{font-size:13px;font-weight:600;letter-spacing:0}
+.stamp{color:#c4d2e2}#db:empty{display:none}#db{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:12;pointer-events:none;
+ max-width:94vw;background:#102131;border:1px solid #405669;border-top:0;border-radius:0 0 10px 10px;
+ padding:2px 12px;font-size:13px;line-height:16px;font-weight:600;text-align:center;overflow-wrap:anywhere}
 #lock{position:fixed;inset:0;background:#091119;display:grid;place-items:center;z-index:3}
 #plans .opts button{font-size:14px}#plans label:nth-child(3){flex:1}
 @media(max-width:1190px){.ball,.group span{display:none}#tabs button{font-size:14px;padding:0 9px}#numbers button{min-width:40px;padding:0 8px}header{flex-wrap:wrap;gap:5px}}
@@ -123,8 +125,9 @@ summary{cursor:pointer} .rank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12p
 #duelNote select{border:1px solid #67bfaa;max-width:22vw;text-overflow:ellipsis}
 #scroll button.win:disabled{opacity:1;cursor:default}
 
-header{flex-wrap:wrap}
-#typeLabel{margin-left:auto}
+header{flex-wrap:wrap;justify-content:flex-start}
+.gameSettings{display:flex;align-items:center;margin-left:auto;gap:12px;flex:none}
+.gameSettings:not(:has(> :not([hidden]))){display:none}
 #ranking{display:flex;flex-direction:column;min-height:0;flex:1}
 .rankTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .rankTop h2{margin:0}
@@ -142,6 +145,7 @@ header{flex-wrap:wrap}
 .archiveActions{gap:12px;flex-wrap:wrap}
 @media(max-width:1440px){
  header{gap:6px}
+ .gameSettings{gap:8px}
  #tabs{gap:3px}
  #tabs button{padding:0 9px;font-size:15px}
  #numbers{gap:5px}
@@ -152,7 +156,6 @@ header{flex-wrap:wrap}
 }
 @media(max-width:1190px){
  header .brand{width:100%;justify-content:space-between}
- #typeLabel{margin-left:0}
  #tabs button{font-size:14px}
  #ranking th{font-size:13px}
 }

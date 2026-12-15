@@ -1,3 +1,8 @@
+## 1.2.2
+
+- Spieleranzahl, Spielart und Ziel stehen rechts als feste Gruppe zusammen.
+- Speicherhinweise und Fehlermeldungen verändern die Position der Bedienelemente nicht mehr.
+
 ## 1.2.1
 
 - In jedem Namensfeld öffnet der Pfeil die alphabetische Liste aller Spieler aus der Gesamtwertung.

@@ -9,11 +9,14 @@
 <dialog id="conflict"><h2>Spielstand auf anderem Gerät geändert</h2><p>Die lokale Änderung wurde nicht übertragen. Du kannst sie vor dem Neuladen sichern.</p><button id="exportLocal">Sicherung</button> <button id="useRemote">Serverstand laden</button></dialog>
 <main>
 <header>
-<div class="brand"><b class="ball">8</b><nav id="tabs"><button id="arenaTab" aria-pressed="true">Zähler</button><button id="planTab" aria-pressed="false">Spielpläne</button><button id="pastTab" aria-pressed="false">Vergangene Partien</button><button id="rankTab" aria-pressed="false">Ewige Rangliste</button></nav><span id="db" role="status"></span></div>
+<div class="brand"><b class="ball">8</b><nav id="tabs"><button id="arenaTab" aria-pressed="true">Zähler</button><button id="planTab" aria-pressed="false">Spielpläne</button><button id="pastTab" aria-pressed="false">Vergangene Partien</button><button id="rankTab" aria-pressed="false">Ewige Rangliste</button></nav></div>
+<div class="gameSettings">
 <div class="group" id="players"><span>Spieler</span><nav id="numbers" aria-label="Spieleranzahl"></nav></div>
 <label id="typeLabel">Spielart <select id="discipline"></select></label>
 <label id="target">Ziel <select id="goal"></select></label>
+</div>
 </header>
+<span id="db" role="status" aria-live="polite"></span>
 <section hidden id="ranking"></section><section hidden id="history"></section><section id="board"></section>
 <footer id="bottom"><button id="undo">↶ &nbsp; Rückgängig</button><label hidden id="duelNote"></label><span id="note"></span><button id="reset">Abschließen &amp; Reset</button></footer>
 <section id="plans" hidden>
