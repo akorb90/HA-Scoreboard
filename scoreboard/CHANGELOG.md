@@ -1,3 +1,7 @@
+## 1.4.1
+
+- Im Archiv entfällt die zusätzliche Begegnungstabelle unter der Siegerfolge. Die gespeicherten Ergebnisse bleiben erhalten.
+
 ## 1.4.0
 
 - Im Archiv zeigt die Siegerfolge, wer welches Rack gewonnen hat und wie sich der Spielstand entwickelt hat. Bei Doppelspielen werden beide Sieger angezeigt.

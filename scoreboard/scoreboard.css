@@ -101,8 +101,6 @@ summary{cursor:pointer} .rank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12p
 #scroll td button{width:calc(50% - 4px);min-width:0;margin:0;padding:7px 5px;line-height:1.2;font-size:clamp(15px,1.35vw,20px);overflow-wrap:anywhere;vertical-align:middle}
 #scroll td button+button{margin-left:8px}
 #scroll button.win::before{content:"✓ ";font-weight:800}
-#history th:last-child{width:30%}
-#history td:last-child{color:#9df2d2;font-weight:650}
 
 #scroll th:nth-child(3){width:19%}
 #scroll th:last-child{width:42%}

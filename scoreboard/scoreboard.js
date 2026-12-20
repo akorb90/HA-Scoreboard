@@ -916,13 +916,6 @@ function showHistory(){
   remove.setAttribute('aria-label','Partie löschen: '+titleFor(r)+' · '+closedAt(r));
   remove.onclick=()=>askRemove(r);
   if(r.entries.length&&r.manual.some(Boolean))node(d,'p','Enthaltene manuelle Punkte: '+r.manual.map((v,i)=>r.names[i]+' '+v).join(' · '));
-  if(!r.entries.length)continue;
-  const table=node(d,'table',''),tr=table.insertRow();
-  for(const name of ['Nr.','Begegnung','Anstoß','Sieger'])node(tr,'th',name);
-  for(const {num,g,side} of r.entries){
-   const names=[...g].map(p=>r.names[+p]),opener=names.pop(),m=names.length/2,row=table.insertRow();
-   for(const v of [num,names.slice(0,m).join(' + ')+' – '+names.slice(m).join(' + '),opener,names.slice((side-1)*m,side*m).join(' + ')])row.insertCell().textContent=v
-  }
  }
 }
 $('pastTab').onclick=showHistory;

@@ -30,7 +30,7 @@ Entweder das Passwortfeld in der App verwenden oder die Datei `example.env` ausg
 - Ab drei Spielern im Spielplan die Startpaarung wählen. Doppel sind mit vier oder sechs Spielern verfügbar. Automatische Anstöße orientieren sich am ersten Anstoß und sollen bei den persönlichen Einsätzen möglichst wechseln. Die Auswahl lässt sich pro Begegnung ändern.
 - Auf Sieger oder Team tippen. Erneutes Tippen hebt die Wertung auf. Die gewonnene Begegnung zählt für jeden Sieger einen Punkt zusätzlich zum manuellen Stand. Spielpläne behalten ihre eigenen Ergebnisse.
 - „Abschließen & Reset“ archiviert den aktuellen Stand auch ohne Paarungen und setzt die Zähler sowie den aktiven Plan nach Bestätigung zurück. Andere Varianten bleiben erhalten. Vollständig ausgefüllte Pläne erscheinen bereits im Archiv. Mit dem Abschluss wird der Eintrag aktualisiert.
-- „Vergangene Partien“ zeigt Namen, Abschlusszeit in Europe/Berlin, Gesamtstand und Paarungen. Löschen erfordert Bestätigung. Es gilt für alle Geräte. Alle Benutzer mit Zugriff auf die App können bearbeiten und löschen.
+- „Vergangene Partien“ zeigt Namen, Abschlusszeit in Europe/Berlin, Gesamtstand und Siegerfolge. Löschen erfordert Bestätigung. Es gilt für alle Geräte. Alle Benutzer mit Zugriff auf die App können bearbeiten und löschen.
 
 ## Synchronisation
 
@@ -56,7 +56,7 @@ Die Rangliste wertet jeden Archiveintrag genau einmal anhand des Gesamtstands au
 
 ## Siegerfolge im Archiv
 
-Unter „Vergangene Partien“ eine Partie aufklappen. Die nummerierten Karten zeigen die Sieger in der Reihenfolge der Eingaben. Die Zwischenstände folgen der angegebenen Reihenfolge der Spielernamen. Ein Doppel ist eine Begegnung und zählt für beide Sieger. Die Tabelle darunter behält die ursprüngliche Spielplannummer bei.
+Unter „Vergangene Partien“ eine Partie aufklappen. Die nummerierten Karten zeigen die Sieger in der Reihenfolge der Eingaben. Die Zwischenstände folgen der angegebenen Reihenfolge der Spielernamen. Ein Doppel ist eine Begegnung und zählt für beide Sieger. Bei mehr als zwei Spielern steht die Spielplannummer auf der jeweiligen Karte.
 
 - Im Spielplan überschreibt ein korrigierter Sieger den alten an derselben Stelle. Wird eine Wertung entfernt und später neu erfasst, steht sie am Ende.
 - Beim freien Zählen speichert jedes Plus einen Sieg. Minus nimmt den letzten manuellen Punkt dieses Spielers zurück. „Rückgängig“ macht die letzte manuelle Eingabe rückgängig. Sammelbuchungen über den Nummernblock werden als ein Schritt gezeigt. Bei 14/1 sind auch Punktabzüge im Verlauf sichtbar.
