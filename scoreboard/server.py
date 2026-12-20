@@ -61,6 +61,11 @@ def valid_plan(key):
 DISCIPLINES = ("8","9","10","14/1")
 
 
+def valid_opening(value):
+    return (isinstance(value,dict) and set(value)=={"lag","first"}
+            and all(type(v) is int and v in (0,1) for v in value.values()))
+
+
 def valid_state(data):
     if not isinstance(data,dict):
         return False
@@ -74,6 +79,11 @@ def valid_state(data):
         (key not in ("free","duel") and not valid_plan(key)) or value not in DISCIPLINES
         for key,value in types.items()
     ):
+        return False
+    if "opening" in data and not valid_opening(data["opening"]):
+        return False
+    if "breakSeed" in data and ("opening" not in data or type(data["breakSeed"]) is not int
+                                or data["breakSeed"] not in (0,1)):
         return False
     if "duelNext" in data and (type(data["duelNext"]) is not int or data["duelNext"] not in (0,1)):
         return False
@@ -112,6 +122,8 @@ def valid_state(data):
         if "type" in record and record["type"] not in DISCIPLINES:
             return False
         n=len(record["names"])
+        if "opening" in record and (n!=2 or not valid_opening(record["opening"])):
+            return False
         if not (1<=n<=6 and valid_names(record["names"],n)
                 and valid_scores(record.get("manual"),n) and isinstance(record.get("entries"),list)
                 and valid_scores(record.get("points"),n,max(10100,9999+len(record["entries"])))

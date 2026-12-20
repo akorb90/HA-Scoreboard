@@ -6,6 +6,7 @@ Ein Billard-Punktezähler für 1–6 Spieler in der Home-Assistant-Seitenleiste.
 
 ## Funktionen
 
+- **Lag und erstes Break** bei Zweierpartien unabhängig auswählen. Bei 8-, 9- und 10-Ball zeigt der Zähler das nächste Break gemäß dem Gesamtstand.
 - **Zähler** mit freier Namenseingabe oder Auswahl aus der ewigen Rangliste, Minus und Plus, optionalem Spielziel und Nummernblock für 14/1.
 - **Spielpläne** für 2–6 Spieler mit Wechselanstoß zu zweit und wählbarer Startpaarung ab drei Spielern. Einzel und bei 4 oder 6 Spielern auch Doppel. Die Anstoßvorschläge berücksichtigen die bisherigen Einsätze und lassen sich ändern.
 - **Ergebnisse** durch Antippen des Siegernamens oder Teams. Die Punkte erscheinen direkt auf dem Zähler.

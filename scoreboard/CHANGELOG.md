@@ -1,3 +1,9 @@
+## 1.3.0
+
+- Zweistufige Spielvorbereitung für zwei Spieler nach dem Vorbild des BSVP-Billardmanagers.
+- Markierung für das nächste Break bei 8-, 9- und 10-Ball. Manuelle Punkte und Korrekturen zählen bei vorbereiteten Partien mit. Bei 14/1 entfällt die Wechselanzeige.
+- Lag und erstes Break werden archiviert und können nach Bestätigung korrigiert werden. Ältere Spielstände bleiben ohne erfundene Lag-Angabe erhalten.
+
 ## 1.2.2
 
 - Spieleranzahl, Spielart und Ziel stehen rechts als feste Gruppe zusammen.

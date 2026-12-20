@@ -18,13 +18,14 @@
 </header>
 <span id="db" role="status" aria-live="polite"></span>
 <section hidden id="ranking"></section><section hidden id="history"></section><section id="board"></section>
-<footer id="bottom"><button id="undo">↶ &nbsp; Rückgängig</button><label hidden id="duelNote"></label><span id="note"></span><button id="reset">Abschließen &amp; Reset</button></footer>
+<footer id="bottom"><button id="undo">↶ &nbsp; Rückgängig</button><div hidden id="duelNote"></div><span id="note"></span><button id="reset">Abschließen &amp; Reset</button></footer>
 <section id="plans" hidden>
 <div hidden id="few" class="info"><span id="hintFew"></span><button id="backCount">Zum Zähler</button></div>
 <div class="opts" id="planOpts">
 <label>Teilnehmer<b style="display:grid;align-items:center;min-height:44px;color:white" id="roster"></b></label>
 <label id="kindLabel">Variante<select id="kind"><option value="0">Einzel</option><option value="1">Einzel + Doppel</option></select></label>
 <label id="pairLabel">Startpaarung<select id="pair"></select></label>
+<button hidden id="planOpening" class="openingEdit">Lag &amp; erstes Break</button>
 <button id="clear">Abschließen</button>
 </div>
 <div class="info" id="planInfo"><span id="summary"></span><small id="planTip" class="tip">Anstoß möglichst bei jedem zweiten Einsatz.</small><button id="next">Zur nächsten Partie ↓</button></div>
@@ -39,6 +40,13 @@
 
 </main>
 <div hidden id="playerMenu" role="group"></div>
+<dialog id="openingDialog" aria-labelledby="openingTitle">
+<small>SPIELVORBEREITUNG</small>
+<h2 id="openingTitle"></h2>
+<p id="openingInfo"></p>
+<div id="openingChoices"></div>
+<div class="opts"><button id="openingCancel">Abbrechen</button><button id="openingBack">Zurück zum Ausstoßen</button></div>
+</dialog>
 <dialog id="ask"><h2>Partie abschließen?</h2>
 <p id="finishNames"></p><p id="finishInfo"></p><p>Alle sechs Zähler und der aktive Spielplan werden zurückgesetzt. Die Namen bleiben erhalten.</p>
 <form method="dialog"><button autofocus>Abbrechen</button> <button id="yes">Abschließen &amp; Reset</button></form></dialog>

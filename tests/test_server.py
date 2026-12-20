@@ -89,6 +89,16 @@ class Tests(unittest.TestCase):
         self.past["history"][0]["type"]="invalid"
         self.request({"revision":1,"data":self.past},status=422)
 
+    def test_opening(self):
+        state=dict(self.live,count=2,opening={"lag":0,"first":1},breakSeed=1)
+        self.request({"revision":-1})
+        self.request({"revision":0,"data":state})
+        self.assertEqual(self.request({"revision":-1})["data"],state)
+        for bad in (None,{"lag":1},{"lag":True,"first":1},{"lag":0,"first":2}):
+            self.request({"revision":1,"data":dict(state,opening=bad)},status=422)
+        self.past["history"][0]["opening"]=state["opening"]
+        self.request({"revision":1,"data":self.past},status=422)
+
     def test_ingress(self):
         self.request({},status=403,REMOTE_ADDR="127.0.0.1",HTTP_X_FORWARDED_FOR=server.INGRESS)
         self.request({},status=403,HTTP_X_SCOREBOARD="")

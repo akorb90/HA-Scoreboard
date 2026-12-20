@@ -28,6 +28,9 @@ s.scores[0]=15;closeGame();assert.equal(read().history.length,2)
 `,ctx);console.log("Free games, scoreless closure, names, date, archive cancellation, deletion, live protection OK")
 vm.runInContext(`
 s=JSON.parse(JSON.stringify(initial));s.count=2;refresh();selectTab(true);
+assert(needsOpening());assert.equal($('rows').children.length,0);
+$('planOpening').onclick();$('openingChoices').children[0].onclick();$('openingChoices').children[1].onclick();
+assert.equal(s.opening.lag,0);assert.equal(s.opening.first,1);
 assert(!$('scroll').hidden&&$('few').hidden);
 const winner=(row,side)=>$('rows').children[row].children[3].children[side-1].onclick();
 const choose=(row,p)=>{const pick=$('rows').children[row].children[2].children[0];pick.value=String(p);pick.onchange()};
@@ -101,3 +104,27 @@ assert.equal(read().names[0],'Name 14');assert.equal(entry.value,'Name 14');asse
 entry.value='Neu';entry.oninput();entry.onblur();assert.equal(read().names[0],'Neu');
 s.history=[];trigger.onclick();assert.equal($('playerMenu').children.length,1);closePicker();
 `,ctx);console.log('Player picker: all disciplines, 15 names, ten visible, manual entry and empty list OK')
+
+vm.runInContext(`
+s=JSON.parse(JSON.stringify(initial));s.count=2;selectTab(false);
+const controls=$('board').children[0].querySelectorAll('.controls button');
+controls[1].onclick();assert($('openingDialog').open);assert.equal(s.scores[0],0);
+const pickOpening=p=>$('openingChoices').children[p].onclick();
+pickOpening(1);$('openingBack').onclick();pickOpening(0);pickOpening(1);
+s=read();assert.equal(displayedBreaker(),1);assert.equal(s.opening.lag,0);
+for(const type of ['8','9','10']){
+ setType('duel',type);
+ controls[1].onclick();assert.equal(displayedBreaker(),0);
+ controls[1].onclick();assert.equal(displayedBreaker(),1);
+ controls[0].onclick();assert.equal(displayedBreaker(),0);
+ $('undo').onclick();assert.equal(displayedBreaker(),1)
+}
+s.goal=6;assert.equal(displayedBreaker(),null);
+controls[0].onclick();assert.equal(displayedBreaker(),0);
+setType('duel','14/1');assert.equal(displayedBreaker(),null);
+selectTab(true);assert.equal($('rows').children.length,0);
+closeGame();assert(needsOpening());assert.equal(s.history[0].opening.first,1);
+prepareOpening(s.history[0]);pickOpening(1);pickOpening(0);assert.equal(s.history[0].opening.lag,0);
+pickOpening(0);assert.equal(read().history[0].opening.lag,1);
+s.duel=[{breaker:1,side:1}];assert(!needsOpening());assert.equal(nextBreaker(),0);
+`,ctx);console.log('Lag, independent first break, corrections, disciplines, archive and existing games OK')
