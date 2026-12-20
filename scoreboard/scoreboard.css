@@ -183,3 +183,12 @@ article[data-break=yes] .info strong{color:#9df2d2;letter-spacing:.03em}
 #planOpening{max-width:48vw}
 .archiveActions{align-items:center}
 @media(max-width:980px){#duelNote span{display:none}#duelNote .openingEdit{padding:0 6px}}
+
+.sequence{border-top:1px solid #314356;margin-top:14px;padding-top:12px}
+.sequence h3{margin:0;font-size:19px}
+.sequenceNote{margin:6px 0 12px;color:#b4cadb;font-size:14px;overflow-wrap:anywhere}
+.wins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;list-style:none;padding:0;margin:0 0 16px}
+.wins li{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-top:3px solid var(--winner);border-radius:10px;background:#0b1521;overflow-wrap:anywhere}
+.wins small{color:#abc0d2;font-size:13px}
+.wins b{color:var(--winner);font-size:17px}
+.wins span{margin-top:auto;font-size:16px;font-variant-numeric:tabular-nums}

@@ -128,3 +128,36 @@ prepareOpening(s.history[0]);pickOpening(1);pickOpening(0);assert.equal(s.histor
 pickOpening(0);assert.equal(read().history[0].opening.lag,1);
 s.duel=[{breaker:1,side:1}];assert(!needsOpening());assert.equal(nextBreaker(),0);
 `,ctx);console.log('Lag, independent first break, corrections, disciplines, archive and existing games OK')
+
+vm.runInContext(`
+{
+ s=JSON.parse(JSON.stringify(initial));s.count=2;s.names[0]='A';s.names[1]='B';
+ s.opening={lag:0,first:1};refresh();
+ const plus=i=>$('board').children[i].querySelectorAll('.controls button')[1].onclick();
+ const minus=i=>$('board').children[i].querySelectorAll('.controls button')[0].onclick();
+ plus(0);plus(1);plus(0);minus(0);$('undo').onclick();s=read();
+ selectTab(true);winner(0,1);winner(1,2);
+ selectTab(false);minus(0);plus(1);closeGame();
+ let r=read().history[0],view=sequenceView(r);
+ assert.equal(view.steps.map(x=>x.players.join()).join(),'0,1,1,1');
+ assert.equal(view.steps.map(x=>x.score.join(':')).join(),'1:0,1:1,1:2,1:3');
+ assert.equal(view.steps.at(-1).score.join(),r.points.join());
+ assert.equal(s.sequence.length,0);
+ showHistory();const details=$('history').children[1];details.open=true;details.ontoggle();
+ assert(details.children.some(el=>el.children.some(child=>child.className==='sequence')));
+ s.count=4;changePlan('4101');selectTab(true);
+ const click=(i,side)=>$('rows').children[i].children[3].children[side-1].onclick();
+ click(3,1);click(1,1);click(3,2);click(2,2);click(2,2);
+ closeGame();r=s.history[0];view=sequenceView(r);
+ assert.equal(r.sequence.join(),'3,1');assert.equal(view.steps[0].players.length,2);
+ assert.equal(view.steps.at(-1).score.join(),r.points.join());
+ delete r.sequence;assert(sequenceView(r).planned);
+ const legacy={names:['A','B'],entries:[{num:1,g:'010',side:2}],points:[0,1],manual:[0,0]};
+ assert.equal(sequenceView(legacy).steps[0].players[0],1);
+ assert(sequenceView({...legacy,points:[1,1]}).uncertain);
+ s.count=2;s.opening={lag:1,first:0};setType('duel','14/1');
+ showPad(0);digits='14';applyPoints(1);minus(0);plus(1);closeGame();
+ r=s.history[0];view=sequenceView(r);assert.equal(view.steps.map(x=>x.delta).join(),'14,-1,1');
+ assert.equal(view.steps.at(-1).score.join(),'13,1');
+}
+`,ctx);console.log('Archive order, manual corrections, mixed scoring, doubles, legacy and 14/1 OK')

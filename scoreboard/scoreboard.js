@@ -186,7 +186,7 @@ six.forEach(i=>{
   if(e.key==='Enter')input.blur();
   if(e.key==='ArrowDown'){e.preventDefault();togglePicker(i,a,input,trigger)}
  };
- a.querySelectorAll('.controls button').forEach((el,j)=>el.onclick=()=>{if(!scoreReady())return;remember();s.scores[i]+=j?1:-1;refresh()});
+ a.querySelectorAll('.controls button').forEach((el,j)=>el.onclick=()=>{if(!scoreReady())return;manualChange(i,j?1:-1);refresh()});
  const score=a.querySelector('output');score.onclick=()=>showPad(i);
  score.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPad(i)}};
  $('board').append(a)
@@ -280,8 +280,124 @@ function showRanking(){
 }
 $('rankTab').onclick=showRanking;
 
-function remember(){stack.push([...s.scores]);if(stack.length>100)stack.shift()}
-$('undo').onclick=()=>{if(stack.length)s.scores=stack.pop();refresh()};
+// A manual entry is [player index, delta]. A planned win is [plan ID, game number].
+// The winner is resolved from the result so correcting a winner keeps the original slot.
+function manualChange(player,delta){
+ stack.push([...s.scores]);if(stack.length>100)stack.shift();
+ (s.sequence??=[]).push([player,delta]);
+ s.scores[player]+=delta
+}
+function trackResult(id,num,add){
+ const seq=s.sequence??=[];
+ if(add)seq.push([id,num]);
+ else{
+  const index=seq.findIndex(([key,game])=>key===id&&game===num);
+  if(index>=0)seq.splice(index,1)
+ }
+}
+$('undo').onclick=()=>{
+ if(stack.length){
+  s.scores=stack.pop();
+  const index=s.sequence?.findLastIndex(([key])=>typeof key==='number');
+  if(index>=0)s.sequence.splice(index,1)
+ }
+ refresh()
+};
+
+// Store only the active plan's game numbers and the visible players' manual changes.
+function archiveSequence(id,rec){
+ const played=new Set(rec.entries.map(e=>e.num)),order=[];
+ const credits=rec.names.map(()=>[]);
+ for(const [key,value] of s.sequence||[]){
+  if(typeof key==='string'){
+   if(key===id&&played.delete(value))order.push(value);
+   continue
+  }
+  if(key>=rec.names.length)continue;
+  const pool=credits[key];
+  let delta=value;
+  // In rack games minus retracts this player's latest manual credit.
+  if(rec.type!=='14/1'){
+   while(delta<0&&pool.length){
+    const credit=pool[pool.length-1],take=Math.min(credit[1],-delta);
+    credit[1]-=take;delta+=take;
+    if(!credit[1])pool.pop()
+   }
+  }
+  if(delta){
+   const item=[key,delta];order.push(item);
+   if(delta>0)pool.push(item)
+  }
+ }
+ return order.filter(item=>!Array.isArray(item)||item[1])
+}
+function winningPlayers(e){
+ const half=(e.g.length-1)/2;
+ return [...e.g.slice((e.side-1)*half,e.side*half)].map(Number)
+}
+function sequenceView(r){
+ const byNumber=new Map(r.entries.map(e=>[e.num,e]));
+ const steps=[],base=[...r.points],straight=r.type==='14/1';
+ const add=(players,delta,num)=>{
+  if(players.some(p=>!Number.isInteger(p)||p<0||p>=r.names.length))return;
+  for(const p of players)base[p]-=delta;
+  steps.push({players,delta,num})
+ };
+ const match=e=>add(winningPlayers(e),1,e.num);
+ const order=r.sequence||[],known=new Set(order.filter(Number.isInteger));
+ const missing=r.entries.filter(e=>!known.has(e.num));
+ // Older two-player racks were always appended. Plan numbers alone cannot date a win.
+ const planned=missing.length>0&&r.names.length>2;
+ if(!planned)missing.forEach(match);
+ for(const item of order){
+  if(Array.isArray(item))add([item[0]],item[1],null);
+  else if(byNumber.has(item)){match(byNumber.get(item));byNumber.delete(item)}
+ }
+ const counts=[...base];
+ for(const step of steps){
+  for(const p of step.players)counts[p]+=step.delta;
+  step.score=[...counts]
+ }
+ return {steps,base,planned,straight,uncertain:missing.length>0&&base.some(Boolean)}
+}
+function drawSequence(parent,r){
+ if(r.names.length<2)return;
+ const {steps,base,planned,straight,uncertain}=sequenceView(r);
+ if(planned){
+  const legacy=node(parent,'section','','sequence');
+  node(legacy,'h3','Sieger nach Spielplan');
+  node(legacy,'p','Für diese Begegnungen ist nur die Spielplanreihenfolge bekannt.','sequenceNote');
+  const list=node(legacy,'ol','','wins'),known=new Set(r.sequence||[]);
+  for(const entry of r.entries){
+   if(known.has(entry.num))continue;
+   const players=winningPlayers(entry),chip=node(list,'li','');
+   chip.style.setProperty('--winner',colors[players[0]]);
+   node(chip,'small','Spiel '+entry.num);
+   node(chip,'b',players.map(p=>r.names[p]).join(' + '))
+  }
+ }
+ if(!steps.length){
+  if(!planned&&r.points.some(Boolean))node(parent,'p','Für diese Partie ist nur der Endstand gespeichert.','sequenceNote');
+  return
+ }
+ const box=node(parent,'section','','sequence');
+ const points=straight||steps.some(step=>step.delta!==1);
+ node(box,'h3',points?'Punkteverlauf':'Siegerfolge');
+ node(box,'p','Spielstand in der Reihenfolge '+r.names.join(' · '),'sequenceNote');
+ if(base.some(Boolean)||planned){
+  node(box,'p',uncertain?'Nur die erfassten Begegnungen sind geordnet. Frühere manuelle Punkte sind zeitlich nicht zugeordnet.':
+   'Stand vor Beginn der Aufzeichnung · '+base.join(' : '),'sequenceNote')
+ }
+ const list=node(box,'ol','','wins');
+ for(const [i,step] of steps.entries()){
+  const chip=node(list,'li','');
+  chip.style.setProperty('--winner',colors[step.players[0]]);
+  node(chip,'small','#'+(i+1)+(step.num&&r.names.length>2?' · Spiel '+step.num:''));
+  node(chip,'b',step.players.map(p=>r.names[p]).join(' + ')+
+   (points?' '+(step.delta>0?'+':'')+step.delta:''));
+  if(!uncertain)node(chip,'span',step.score.join(' : '))
+ }
+}
 $('reset').onclick=askFinish;
 $('yes').onclick=closeGame;
 function refresh(write=true){
@@ -334,7 +450,7 @@ $('cancel').onclick=()=>$('pad').close();
 function applyPoints(sign){
  const x=s.scores[who]+sign*Number(digits);
  if(!+digits||Math.abs(x)>9999)return;
- remember();s.scores[who]=x;$('pad').close();refresh()
+ manualChange(who,x-s.scores[who]);$('pad').close();refresh()
 }
 $('add').onclick=()=>applyPoints(1);
 $('subtract').onclick=()=>applyPoints(-1);
@@ -479,9 +595,11 @@ function renderDuel(){
    win.onclick=()=>{
     if(!match){
      (s.duel??=[]).push({breaker:nextBreaker(),side});
+     trackResult('duel',s.duel.length,true);
      delete s.duelNext
     }else if(!selected)match.side=side;
     else if(i===games.length-1){
+     trackResult('duel',games.length,false);
      const previous=games.pop().breaker;
      if(s.opening)s.breakSeed=previous^breakParity();else s.duelNext=previous
     }
@@ -663,8 +781,10 @@ function renderPlan(){
     const breaker=breakFor(id,i);
     s.rotationPaths??={};s.rotationPaths[id]=cachedRotation.get(id).path;
     if(s.results[id][i]===side){
+     trackResult(id,i+1,false);
      delete s.results[id][i];delete s.playedBreaks[id][i];
     }else{
+     if(!s.results[id][i])trackResult(id,i+1,true);
      s.playedBreaks[id][i]=breaker;s.results[id][i]=side;
     }
     snapshot(id);if(save()){renderPlan();refresh(false)}
@@ -709,6 +829,7 @@ function snapshot(id,closing=false){
  }
  if(s.removedLive?.[id])return;
  const rec={type:gameType(id),uid:current||Date.now()+'-'+Math.random().toString(36).slice(2),time:!closing&&pos>=0?s.history[pos].time:Date.now(),names:s.names.slice(0,n),points:totals(id).slice(0,n),manual:s.scores.slice(0,n),entries,size:id==='duel'?entries.length:entries.length?games.length:0,kind:!entries.length?'Freies Spiel':id==='duel'?'Wechselanstoß':id[1]==='1'?'Einzel + Doppel':'Einzel',goal:s.goal};
+ rec.sequence=archiveSequence(id,rec);
  if(id==='duel'&&s.opening)rec.opening={...s.opening};
  if(pos>=0)s.history[pos]=rec;else s.history.unshift(rec);
  if(closing)delete s.live[id];else s.live[id]=rec.uid
@@ -718,6 +839,7 @@ function closeGame(){
  if(id==='duel'){delete s.duel;delete s.duelNext;delete s.opening;delete s.breakSeed}
  if(s.removedLive)delete s.removedLive[id];
  if(s.results)delete s.results[id];if(s.breaks)delete s.breaks[id];if(s.playedBreaks)delete s.playedBreaks[id];if(s.rotationPaths)delete s.rotationPaths[id];
+ if(s.sequence)s.sequence=s.sequence.filter(([key])=>typeof key==='string'&&key!==id);
  s.scores.fill(0);stack=[];refresh();selectTab(false)
 }
 function node(parent,tag,txt,cls){
@@ -785,11 +907,16 @@ function showHistory(){
    if(r.opening)node(d,'p',openingText(r),'openingRecord');
    node(actions,'button',r.opening?'Lag / Break ändern':'Lag / Break ergänzen','openingEdit').onclick=()=>prepareOpening(r)
   }
+  const timeline=node(d,'div','');
+  d.ontoggle=()=>{
+   if(!d.open||timeline.children.length)return;
+   drawSequence(timeline,r)
+  };
   const remove=node(actions,'button','Partie löschen');
   remove.setAttribute('aria-label','Partie löschen: '+titleFor(r)+' · '+closedAt(r));
   remove.onclick=()=>askRemove(r);
   if(r.entries.length&&r.manual.some(Boolean))node(d,'p','Enthaltene manuelle Punkte: '+r.manual.map((v,i)=>r.names[i]+' '+v).join(' · '));
-  if(!r.entries.length){node(d,'p','Freier Zähler ohne Spielplan.');continue}
+  if(!r.entries.length)continue;
   const table=node(d,'table',''),tr=table.insertRow();
   for(const name of ['Nr.','Begegnung','Anstoß','Sieger'])node(tr,'th',name);
   for(const {num,g,side} of r.entries){

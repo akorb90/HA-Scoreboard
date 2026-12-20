@@ -53,3 +53,11 @@ Die Rangliste wertet jeden Archiveintrag genau einmal anhand des Gesamtstands au
 - Groß- und Kleinschreibung und überzählige Leerzeichen spielen beim Namensvergleich keine Rolle. Für verschiedene Personen dauerhaft unterschiedliche Namen verwenden. Auch Standardnamen wie „Spieler 1“ werden zusammengefasst.
 - Ohne Wertung bleiben Solopartien, leere oder doppelte Namen innerhalb einer Partie und freie Spiele mit ausschließlich null Punkten.
 - Die Gesamtwertung umfasst auch alte Einträge ohne Spielart. Die Filter zeigen nur die jeweilige Auswahl.
+
+## Siegerfolge im Archiv
+
+Unter „Vergangene Partien“ eine Partie aufklappen. Die nummerierten Karten zeigen die Sieger in der Reihenfolge der Eingaben. Die Zwischenstände folgen der angegebenen Reihenfolge der Spielernamen. Ein Doppel ist eine Begegnung und zählt für beide Sieger. Die Tabelle darunter behält die ursprüngliche Spielplannummer bei.
+
+- Im Spielplan überschreibt ein korrigierter Sieger den alten an derselben Stelle. Wird eine Wertung entfernt und später neu erfasst, steht sie am Ende.
+- Beim freien Zählen speichert jedes Plus einen Sieg. Minus nimmt den letzten manuellen Punkt dieses Spielers zurück. „Rückgängig“ macht die letzte manuelle Eingabe rückgängig. Sammelbuchungen über den Nummernblock werden als ein Schritt gezeigt. Bei 14/1 sind auch Punktabzüge im Verlauf sichtbar.
+- Ältere Zweierserien enthalten die Reihenfolge der Begegnungen. Bei älteren Mehrspielerplänen zeigt das Archiv die Sieger in Spielplanreihenfolge. Aus reinen Endständen lässt sich keine Reihenfolge rekonstruieren.

@@ -66,6 +66,32 @@ def valid_opening(value):
             and all(type(v) is int and v in (0,1) for v in value.values()))
 
 
+def valid_sequence(items, count, entries=None):
+    if not isinstance(items,list):
+        return False
+    seen=set()
+    available={e.get("num") for e in entries if type(e.get("num")) is int} if entries is not None else set()
+    for item in items:
+        if type(item) is int and entries is not None:
+            if item not in available or item in seen:
+                return False
+            seen.add(item)
+            continue
+        if not isinstance(item,list) or len(item)!=2 or type(item[1]) is not int:
+            return False
+        key,value=item
+        if type(key) is int:
+            if not 0<=key<count or not 1<=abs(value)<=9999:
+                return False
+        elif entries is None and (key=="duel" or valid_plan(key)):
+            if value<1 or (key,value) in seen:
+                return False
+            seen.add((key,value))
+        else:
+            return False
+    return True
+
+
 def valid_state(data):
     if not isinstance(data,dict):
         return False
@@ -73,6 +99,8 @@ def valid_state(data):
             and valid_names(data.get("names"),6) and valid_scores(data.get("scores"),6)
             and type(data.get("goal")) is int and 0 <= data["goal"] <= 9999
             and isinstance(data.get("history",[]),list)):
+        return False
+    if not valid_sequence(data.get("sequence",[]),6):
         return False
     types=data.get("types",{})
     if not isinstance(types,dict) or any(
@@ -135,6 +163,8 @@ def valid_state(data):
                     and isinstance(match.get("g"),str)
                     and re.fullmatch(r"[0-5]{3}([0-5]{2})?",match["g"])):
                 return False
+        if not valid_sequence(record.get("sequence",[]),n,record["entries"]):
+            return False
     return True
 
 

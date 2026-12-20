@@ -99,6 +99,20 @@ class Tests(unittest.TestCase):
         self.past["history"][0]["opening"]=state["opening"]
         self.request({"revision":1,"data":self.past},status=422)
 
+    def test_sequence(self):
+        state=dict(self.past,sequence=[["4101",2],[2,1],["duel",1]])
+        record=state["history"][0]
+        record["sequence"]=[2,1,3]
+        self.request({"revision":-1})
+        self.request({"revision":0,"data":state})
+        self.app=server.make_app(server.Board(self.factory))
+        self.assertEqual(self.request({"revision":-1})["data"],state)
+        for bad in ([2,2],[4],[[4,1]],[[0,0]],[[1,True]],["bad"]):
+            record["sequence"]=bad
+            self.request({"revision":1,"data":state},status=422)
+        for bad in ([["duel",0]],[["4101",1],["4101",1]],[[6,1]],None):
+            self.request({"revision":1,"data":dict(self.live,sequence=bad)},status=422)
+
     def test_ingress(self):
         self.request({},status=403,REMOTE_ADDR="127.0.0.1",HTTP_X_FORWARDED_FOR=server.INGRESS)
         self.request({},status=403,HTTP_X_SCOREBOARD="")

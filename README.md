@@ -10,7 +10,7 @@ Ein Billard-Punktezähler für 1–6 Spieler in der Home-Assistant-Seitenleiste.
 - **Zähler** mit freier Namenseingabe oder Auswahl aus der ewigen Rangliste, Minus und Plus, optionalem Spielziel und Nummernblock für 14/1.
 - **Spielpläne** für 2–6 Spieler mit Wechselanstoß zu zweit und wählbarer Startpaarung ab drei Spielern. Einzel und bei 4 oder 6 Spielern auch Doppel. Die Anstoßvorschläge berücksichtigen die bisherigen Einsätze und lassen sich ändern.
 - **Ergebnisse** durch Antippen des Siegernamens oder Teams. Die Punkte erscheinen direkt auf dem Zähler.
-- **Archiv** für freie Partien und Spielpläne mit Abschlusszeit, Gesamtstand und Einzelbegegnungen. Löschen erfordert eine Bestätigung.
+- **Archiv** für freie Partien und Spielpläne mit Abschlusszeit, Gesamtstand, Siegerfolge, Zwischenständen und Einzelbegegnungen. Löschen erfordert eine Bestätigung.
 - **Ewige Rangliste** mit Siegen, Remis, Niederlagen und Siegquote. Gesamtwertung und Filter für 8-Ball, 9-Ball, 10-Ball und 14/1.
 
 ## Installation

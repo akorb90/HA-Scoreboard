@@ -1,3 +1,9 @@
+## 1.4.0
+
+- Im Archiv zeigt die Siegerfolge, wer welches Rack gewonnen hat und wie sich der Spielstand entwickelt hat. Bei Doppelspielen werden beide Sieger angezeigt.
+- Die App merkt sich die Eingabereihenfolge über Neuladen und Gerätewechsel hinweg. Korrigierte Sieger behalten ihren Platz.
+- Bei 14/1 erscheint ein Punkteverlauf. Ältere Mehrspielerpartien sind nach Spielplan gekennzeichnet.
+
 ## 1.3.0
 
 - Zweistufige Spielvorbereitung für zwei Spieler nach dem Vorbild des BSVP-Billardmanagers.
