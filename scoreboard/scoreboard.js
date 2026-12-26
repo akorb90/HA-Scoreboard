@@ -260,7 +260,7 @@ function disciplineFilters(top,selected,records,change){
 }
 let profile=null;
 function openProfile(name,scroll=0){
- profile={name,scroll,filter:'all',expanded:new Set()};
+ profile={name,scroll,filter:'all',expanded:new Set(),rivals:false,openRivals:new Set()};
  showRanking()
 }
 // Match the exact same group of names as the all-time standings.
@@ -318,6 +318,84 @@ function editPlayerName(view){
  validate();dialog.showModal();field.select()
 }
 $('renameCancel').onclick=()=>$('renameDialog').close();
+// Count a two-player match once. Larger groups only provide head-to-head
+// evidence through recorded pairings, never through the overall standings.
+function opponentStats(games){
+ const opponents=new Map();
+ function add(record,opponent,kind,fixture){
+  const name=playerName(record.names[opponent]),key=playerKey(name);
+  if(!opponents.has(key))opponents.set(key,{name,key,stats:{},fixtures:[]});
+  const group=opponents.get(key);
+  const stats=group.stats[kind]??={games:0,wins:0,draws:0,losses:0};
+  stats.games++;
+  stats[fixture.outcome]++;
+  group.fixtures.push({record,kind,...fixture})
+ }
+ for(const {record:r,index,outcome} of games){
+  if(outcome==='unrated')continue;
+  if(r.names.length===2){
+   add(r,1-index,'duel',{outcome,score:[r.points[index],r.points[1-index]]});
+   continue
+  }
+  for(const entry of r.entries){
+   const players=Array.from(entry.g.slice(0,-1),Number),half=players.length/2;
+   if(![1,2].includes(half)||!players.includes(index)||new Set(players).size!==players.length||
+      players.some(i=>!Number.isInteger(i)||i<0||i>=r.names.length))continue;
+   const teams=[players.slice(0,half),players.slice(half)];
+   const side=teams[0].includes(index)?0:1;
+   const ours=teams[side],theirs=teams[1-side];
+   const result=entry.side===side+1?'wins':'losses';
+   for(const opponent of theirs){
+    add(r,opponent,half===1?'single':'double',{outcome:result,num:entry.num,ours,theirs})
+   }
+  }
+ }
+ return [...opponents.values()].sort((a,b)=>b.fixtures.length-a.fixtures.length||a.name.localeCompare(b.name,'de'))
+}
+const formats={duel:'Zweierpartie',single:'Einzel im Plan',double:'Doppel im Plan'};
+function renderOpponents(area,view,games){
+ const groups=opponentStats(games);
+ node(area,'p','Zweierpartien zählen mit dem Endergebnis. Bei mehr als zwei Spielern zählen nur erfasste Paarungen. Doppel zählen je Gegenspieler.','rankMeta');
+ if(!groups.length){
+  node(area,'p','Für diese Auswahl sind keine direkten Begegnungen erfasst.');
+  return
+ }
+ const list=node(area,'div','','opponentList');
+ const heading=node(list,'div','','opponentGrid opponentHeading');
+ for(const col of ['Gegner','Format','Anzahl','Siege','Remis','Niederlagen','Siegquote'])node(heading,'span',col);
+ for(const group of groups){
+  const item=node(list,'details',''),head=node(item,'summary','');
+  for(const kind of Object.keys(formats)){
+   const stats=group.stats[kind];
+   if(!stats)continue;
+   const row=node(head,'span','','opponentGrid');
+   const rate=(stats.wins*100/stats.games).toLocaleString('de-DE',{maximumFractionDigits:1})+' %';
+   for(const val of [group.name,formats[kind],stats.games,stats.wins,stats.draws,stats.losses,rate])node(row,'span',val)
+  }
+  const body=node(item,'div','','opponentBody');
+  function expand(){
+   if(body.children.length)return;
+   for(const game of group.fixtures){
+    const r=game.record,line=node(body,'div','','opponentResult');
+    const label={wins:'Sieg',losses:'Niederlage',draws:'Remis'}[game.outcome];
+    node(line,'b',label,'result-'+game.outcome);
+    node(line,'span',closedAt(r)+' Uhr');
+    node(line,'span',disciplines[r.type]||'Ohne Angabe');
+    const team=indices=>indices.map(i=>r.names[i]).join(' + ');
+    const result=game.score?view.name+'  '+game.score.join(' : ')+'  '+group.name:
+     'Spiel '+game.num+' · '+team(game.ours)+' gegen '+team(game.theirs);
+    node(line,'strong',result)
+   }
+  }
+  if(view.openRivals.has(group.key)){item.open=true;expand()}
+  item.ontoggle=()=>{
+   if(item.open){view.openRivals.add(group.key);expand()}
+   else view.openRivals.delete(group.key)
+  }
+ }
+ list.scrollTop=view.rivalOffset||0;
+ list.onscroll=()=>{view.rivalOffset=list.scrollTop}
+}
 function renderProfile(area,view){
  const all=playerGames(s.history||[],view.name);
  const games=all.filter(({record})=>view.filter==='all'||(record.type||'unknown')===view.filter);
@@ -332,8 +410,17 @@ function renderProfile(area,view){
  node(title,'h2',view.name);
  node(title,'button','Umbenennen','renamePlayer').onclick=()=>editPlayerName(view);
  disciplineFilters(top,view.filter,all.map(g=>g.record),filter=>{
-  view.filter=filter;view.expanded.clear();view.offset=0;showRanking()
+  view.filter=filter;view.expanded.clear();view.openRivals.clear();
+  view.offset=view.rivalOffset=0;showRanking()
  });
+ const sections=node(area,'nav','','profileSections');
+ sections.setAttribute('aria-label','Spielerstatistik');
+ for(const [label,rivals] of [['Partien',false],['Gegnerbilanz',true]]){
+  const button=node(sections,'button',label);
+  button.setAttribute('aria-pressed',rivals===view.rivals);
+  button.onclick=()=>{view.rivals=rivals;showRanking()}
+ }
+ if(view.rivals){renderOpponents(area,view,games);return}
  const counts={wins:0,losses:0,draws:0,unrated:0};
  for(const game of games)counts[game.outcome]++;
  const rated=games.length-counts.unrated;

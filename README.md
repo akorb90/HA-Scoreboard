@@ -12,6 +12,7 @@ Ein Billard-Punktezähler für 1–6 Spieler in der Home-Assistant-Seitenleiste.
 - **Ergebnisse** durch Antippen des Siegernamens oder Teams. Die Punkte erscheinen direkt auf dem Zähler.
 - **Archiv** für freie Partien und Spielpläne mit Abschlusszeit, Gesamtstand, Siegerfolge und Zwischenständen. Löschen erfordert eine Bestätigung.
 - **Ewige Rangliste** mit Siegen, Remis, Niederlagen und Siegquote. Gesamtwertung und Filter für 8-Ball, 9-Ball, 10-Ball und 14/1. Ein Tipp auf den Spielernamen zeigt alle Partien und Ergebnisse dieser Person. Über das Profil lässt sich der Name für das gesamte Archiv und den Zähler ändern.
+- **Gegnerbilanz** im Spielerprofil mit Ergebnissen und Siegquote pro Gegner, aufgeteilt nach Zweierpartien, Einzel und Doppel im Spielplan.
 
 ## Installation
 

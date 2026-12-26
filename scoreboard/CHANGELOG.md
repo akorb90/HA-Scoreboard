@@ -1,3 +1,8 @@
+## 1.6.0
+
+- Neuer Bereich „Gegnerbilanz“ im Spielerprofil mit Siegen, Remis, Niederlagen und Siegquote pro Gegner.
+- Zweierpartien, Einzel und Doppel im Spielplan werden getrennt ausgewertet. Ein Tipp auf den Gegner zeigt die zugrunde liegenden Ergebnisse.
+
 ## 1.5.1
 
 - Spieler im Profil der ewigen Rangliste umbenennen. Die Änderung gilt für alle archivierten Partien und den Zähler.

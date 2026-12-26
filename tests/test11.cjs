@@ -194,3 +194,48 @@ vm.runInContext(`
  assert.equal(profile,null);assert.equal(rankingFilter,'8');
 }
 `,ctx);console.log('Player detail navigation, results, filters, synchronization and unranked games OK')
+
+vm.runInContext(`
+{
+ const match=(time,names,points,type,entries=[])=>({uid:'h'+time,time,names,points,type,entries,manual:points,kind:'Einzel'});
+ s.history=[
+  match(1,['Ada','Ben'],[5,3],'8',[{num:1,g:'010',side:1}]),
+  match(2,[' BEN ',' ADA '],[50,32],'14/1'),
+  match(3,['Ada','Ben'],[4,4],'8'),
+  match(4,['Ada','Ben','Cleo','Dana'],[2,1,1,1],'9',[
+   {num:1,g:'010',side:1},{num:2,g:'121',side:1},
+   {num:3,g:'01230',side:2},{num:4,g:'23011',side:2}]),
+  match(5,['Ada','Eve','Fred'],[5,2,4],'10'),
+  match(6,['Ada','Eve'],[0,0],'8'),match(7,['Ada'],[50],'14/1'),
+  match(8,['Ada','ada'],[3,1],'9')
+ ];
+ const stats=(name,filter)=>opponentStats(playerGames(s.history,name,filter));
+ const rows=stats('ADA');
+ assert.equal(rows.length,3);
+ assert.equal(rows[0].key,'ben');
+ assert.equal(rows[0].fixtures.length,4);
+ assert.equal(rows[0].stats.duel.games,3);
+ assert.equal(rows[0].stats.duel.wins,1);assert.equal(rows[0].stats.duel.draws,1);
+ assert.equal(rows[0].stats.duel.losses,1);
+ assert.equal(rows[0].stats.single.wins,1);
+ assert(!rows[0].stats.double);
+ assert.equal(rows[0].fixtures[2].score.join(),'32,50');
+ for(const rival of rows.slice(1)){
+  assert.equal(rival.stats.double.wins,1);assert.equal(rival.stats.double.losses,1);
+  assert(!rival.stats.single)
+ }
+ assert.equal(stats('Ben','14/1')[0].stats.duel.wins,1);
+ assert.equal(stats('Ada','10').length,0);
+ openProfile('Ada');
+ const root=$('ranking'),rivals=()=>root.children.at(-1);
+ root.children[1].children[1].onclick();assert(profile.rivals);
+ const first=rivals().children[1];first.open=true;first.ontoggle();
+ assert.equal(first.children[1].children.length,4);
+ paint();assert(rivals().children[1].open);
+ root.children[0].children[1].children[1].onclick();
+ assert.equal(profile.filter,'8');assert(profile.rivals);
+ assert.equal(rivals().children.length,2);
+ root.children[1].children[0].onclick();assert(!profile.rivals);
+ assert.equal(profile.filter,'8');
+}
+`,ctx);console.log('Head-to-head: direct results, ties, reversed seats, doubles, filtering and drill-down OK')

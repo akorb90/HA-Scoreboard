@@ -75,3 +75,12 @@ In der ewigen Rangliste einen Namen öffnen und „Umbenennen“ wählen. Den ne
 Die Rangliste erkennt Spieler am Namen. Großschreibung, überzählige Leerzeichen und gleichwertige Unicode-Schreibweisen unterscheiden keine Personen. Alle passenden Einträge ändern sich gemeinsam. Der neue Name darf höchstens 24 Zeichen lang sein und keiner anderen Person im Archiv oder am Zähler gehören. Eine Änderung der Großschreibung ist möglich.
 
 Für einen Spielerwechsel nur das Namensfeld am Zähler bearbeiten. Dadurch bleiben frühere Partien unter ihrem bisherigen Namen erhalten.
+
+## Gegnerbilanz
+
+In der ewigen Rangliste einen Namen öffnen und „Gegnerbilanz“ wählen. Die Spielartfilter gelten für beide Bereiche des Profils. Die häufigsten Gegner stehen oben. Ein Tipp auf einen Gegner öffnet seine Begegnungen, neueste zuerst. Das Ergebnis wird aus Sicht des gewählten Spielers gezeigt.
+
+- Zweierpartien zählen einmal mit dem Endstand. Ein 5:3 ist ein Sieg, unabhängig davon, ob die Racks am Zähler oder im Spielplan erfasst wurden.
+- Bei drei bis sechs Spielern zählen nur die tatsächlich eingetragenen Paarungen. Im Einzel zählt die Begegnung gegen den jeweiligen Gegner. Im Doppel zählt sie einmal je Gegenspieler. Der eigene Partner bleibt in dieser Begegnung unberücksichtigt.
+- Die Formate haben getrennte Bilanzen. Die Siegquote ist die Zahl der Siege geteilt durch alle Begegnungen des Formats gegen diesen Gegner, einschließlich Remis.
+- Partien ohne Wertung sowie freie Mehrspielerstände ohne direkte Paarungen sind ausgeschlossen. Archivänderungen wirken sich automatisch aus.
