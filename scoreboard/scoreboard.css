@@ -224,3 +224,14 @@ article[data-break=yes] .info strong{color:#9df2d2;letter-spacing:.03em}
  .playerStats>div{font-size:13px;gap:4px}
  .playerStats b{font-size:18px}
 }
+
+.playerTitle .renamePlayer{color:#9df2d2;background:#163736;font-size:15px}
+#renameDialog{width:min(480px,94vw);overflow-wrap:anywhere;line-height:1.45}
+#renameDialog h2{margin:0}
+#renameScope{color:#c4d2e2}
+#renameValue{margin-top:7px;padding:10px 12px;font-size:21px;border-radius:10px;background:#0b1521;border:1px solid #53677d}
+#renameValue:focus{outline:2px solid #9df2d2}
+#renameFeedback{min-height:1.5em;margin:8px 0 18px;font-size:15px;color:#ffb5ad}
+#renameDialog .opts{justify-content:space-between}
+#renameConfirm{background:#9df2d2;color:#092820}
+@media(max-width:980px){.playerTitle{flex-wrap:wrap}}

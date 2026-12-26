@@ -1,3 +1,8 @@
+## 1.5.1
+
+- Spieler im Profil der ewigen Rangliste umbenennen. Die Änderung gilt für alle archivierten Partien und den Zähler.
+- Vor der Bestätigung zeigt die App die Anzahl betroffener Partien und prüft, ob der Name bereits vergeben ist.
+
 ## 1.5.0
 
 - Spielernamen in der ewigen Rangliste öffnen alle archivierten Partien der Person, neueste zuerst.

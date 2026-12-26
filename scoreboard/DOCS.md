@@ -67,3 +67,11 @@ Unter „Vergangene Partien“ eine Partie aufklappen. Die nummerierten Karten z
 Auf einen Namen in der ewigen Rangliste tippen, um alle archivierten Partien dieser Person zu sehen. Die Ansicht beginnt bei allen Spielarten. Die Liste zeigt Datum, Spielart und die Endstände aller Beteiligten. Der eigene Stand ist hervorgehoben. Die jüngste Partie steht oben.
 
 Ein Tipp auf eine Partie zeigt den gespeicherten Verlauf und, falls vorhanden, Lag und erstes Break. Bei „Ohne Wertung“ wird die Partie in der persönlichen Liste angezeigt, aber für die Siegquote ausgelassen. Die Anzahl der Partien kann daher von der gewerteten Anzahl in der Rangliste abweichen. „‹ Rangliste“ führt zum vorherigen Filter zurück.
+
+## Spieler umbenennen
+
+In der ewigen Rangliste einen Namen öffnen und „Umbenennen“ wählen. Den neuen Namen eingeben, die angezeigte Anzahl der Partien prüfen und „Umbenennen“ bestätigen. Das gilt auch bei aktivem Spielartfilter für das gesamte Archiv einschließlich ungewerteter Partien und alle sechs Namensfelder des Zählers. Punkte, Spielverläufe und Anstoßrechte bleiben erhalten.
+
+Die Rangliste erkennt Spieler am Namen. Großschreibung, überzählige Leerzeichen und gleichwertige Unicode-Schreibweisen unterscheiden keine Personen. Alle passenden Einträge ändern sich gemeinsam. Der neue Name darf höchstens 24 Zeichen lang sein und keiner anderen Person im Archiv oder am Zähler gehören. Eine Änderung der Großschreibung ist möglich.
+
+Für einen Spielerwechsel nur das Namensfeld am Zähler bearbeiten. Dadurch bleiben frühere Partien unter ihrem bisherigen Namen erhalten.

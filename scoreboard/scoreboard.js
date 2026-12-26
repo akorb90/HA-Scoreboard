@@ -32,11 +32,14 @@ async function call(data){
 function paint(){
  closePicker();
  stack=[];
- for(const id of ['ask','pad','removeGame','openingDialog'])if($(id).open)$(id).close();
+ for(const id of ['ask','pad','removeGame','openingDialog','renameDialog'])if($(id).open)$(id).close();
  [...$('board').children].forEach((a,i)=>a.querySelector('input').value=s.names[i]);
  if(!$('plans').hidden)setupPlan();
  if(!$('history').hidden)showHistory();
- if(!$('ranking').hidden)showRanking();
+ if(!$('ranking').hidden){
+  if(profile&&!s.history?.some(r=>r.names.some(n=>playerKey(n)===playerKey(profile.name))))profile=null;
+  showRanking()
+ }
  refresh(false)
 }
 function save(){
@@ -260,6 +263,61 @@ function openProfile(name,scroll=0){
  profile={name,scroll,filter:'all',expanded:new Set()};
  showRanking()
 }
+// Match the exact same group of names as the all-time standings.
+function renameScope(name){
+ const key=playerKey(name),taken=new Set();
+ const contains=names=>{
+  let found=false;
+  for(const entry of names){
+   const other=playerKey(entry);
+   if(other===key)found=true;
+   else taken.add(other)
+  }
+  return found
+ };
+ const board=contains(s.names);
+ const records=(s.history||[]).filter(r=>contains(r.names));
+ return {key,taken,board,records}
+}
+function editPlayerName(view){
+ const dialog=$('renameDialog'),field=$('renameValue'),confirm=$('renameConfirm');
+ const {key,taken,board,records}=renameScope(view.name);
+ const count=records.length;
+ if(!count)return;
+ $('renameScope').textContent='„'+view.name+'“ in '+count+
+  (count===1?' archivierten Partie':' archivierten Partien')+
+  (board?' und am Zähler':'')+' ändern. Die Änderung gilt für alle Spielarten und Geräte.';
+ field.value=view.name;
+ function validate(){
+  const name=playerName(field.value);
+  const error=!name?'Bitte einen Namen eingeben.':
+   name.length>24?'Maximal 24 Zeichen.':
+   taken.has(playerKey(name))?'Dieser Name ist bereits vergeben. Bitte einen anderen wählen.':'';
+  $('renameFeedback').textContent=error;
+  field.setAttribute('aria-invalid',Boolean(error));
+  confirm.disabled=Boolean(error)||name===view.name;
+  return confirm.disabled?null:name
+ }
+ field.oninput=validate;
+ confirm.onclick=()=>{
+  if(!dialog.open||view!==profile||!ready)return;
+  const name=validate();
+  if(!name)return;
+  const replace=names=>names.map(entry=>playerKey(entry)===key?name:entry);
+  const changes=new Set(records);
+  const next={...s,names:replace(s.names),history:s.history.map(r=>
+   changes.has(r)?{...r,names:replace(r.names)}:r)};
+  if(new Blob([JSON.stringify(next)]).size>3500000){
+   $('renameFeedback').textContent='Zu wenig Speicherplatz. Bitte einen kürzeren Namen wählen.';
+   return
+  }
+  s=next;view.name=name;dialog.close();
+  [...$('board').children].forEach((a,i)=>a.querySelector('input').value=s.names[i]);
+  save();showRanking()
+ };
+ validate();dialog.showModal();field.select()
+}
+$('renameCancel').onclick=()=>$('renameDialog').close();
 function renderProfile(area,view){
  const all=playerGames(s.history||[],view.name);
  const games=all.filter(({record})=>view.filter==='all'||(record.type||'unknown')===view.filter);
@@ -272,6 +330,7 @@ function renderProfile(area,view){
   if(list)list.scrollTop=view.scroll
  };
  node(title,'h2',view.name);
+ node(title,'button','Umbenennen','renamePlayer').onclick=()=>editPlayerName(view);
  disciplineFilters(top,view.filter,all.map(g=>g.record),filter=>{
   view.filter=filter;view.expanded.clear();view.offset=0;showRanking()
  });

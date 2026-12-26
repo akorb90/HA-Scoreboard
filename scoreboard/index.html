@@ -40,6 +40,14 @@
 
 </main>
 <div hidden id="playerMenu" role="group"></div>
+<dialog id="renameDialog" aria-labelledby="renameTitle" aria-describedby="renameScope">
+<h2 id="renameTitle">Spieler umbenennen</h2>
+<p id="renameScope"></p>
+<label for="renameValue">Neuer Name</label>
+<input id="renameValue" maxlength="24" autocomplete="off" spellcheck="false" autofocus aria-describedby="renameFeedback">
+<p id="renameFeedback" role="status"></p>
+<div class="opts"><button id="renameCancel">Abbrechen</button><button id="renameConfirm">Umbenennen</button></div>
+</dialog>
 <dialog id="openingDialog" aria-labelledby="openingTitle">
 <small>SPIELVORBEREITUNG</small>
 <h2 id="openingTitle"></h2>
