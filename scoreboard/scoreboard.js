@@ -220,23 +220,112 @@ function archiveType(parent,r){
   if(save())showHistory()
  }
 }
+function playerName(name){
+ return name.normalize('NFC').trim().replace(/\s+/g,' ')
+}
+function playerKey(name){
+ return playerName(name).toLocaleLowerCase('de-DE')
+}
+function matchResults(r){
+ const names=r.names.map(playerName),keys=names.map(playerKey);
+ const eligible=keys.length>1&&!keys.includes('')&&new Set(keys).size===keys.length&&
+  (r.entries.length>0||r.points.some(v=>v!==0));
+ const best=Math.max(...r.points),draw=r.points.filter(v=>v===best).length>1;
+ const outcomes=r.points.map(v=>!eligible?'unrated':v!==best?'losses':draw?'draws':'wins');
+ return {names,keys,eligible,outcomes}
+}
+function playerGames(records,name,filter='all'){
+ const key=playerKey(name),games=[];
+ for(const record of records){
+  if(filter!=='all'&&(record.type||'unknown')!==filter)continue;
+  const {keys,outcomes}=matchResults(record);
+  const index=keys.indexOf(key);
+  if(index!==-1)games.push({record,index,outcome:outcomes[index]})
+ }
+ return games.sort((a,b)=>b.record.time-a.record.time)
+}
+function disciplineFilters(top,selected,records,change){
+ const filters=node(top,'nav','');
+ filters.setAttribute('aria-label','Nach Spielart filtern');
+ const options=[['all','Alle'],...Object.entries(disciplines)];
+ if(selected==='unknown'||records.some(r=>!r.type))options.push(['unknown','Ohne Angabe']);
+ for(const [key,title] of options){
+  const button=node(filters,'button',title);
+  button.setAttribute('aria-pressed',key===selected);
+  button.onclick=()=>change(key)
+ }
+}
+let profile=null;
+function openProfile(name,scroll=0){
+ profile={name,scroll,filter:'all',expanded:new Set()};
+ showRanking()
+}
+function renderProfile(area,view){
+ const all=playerGames(s.history||[],view.name);
+ const games=all.filter(({record})=>view.filter==='all'||(record.type||'unknown')===view.filter);
+ const top=node(area,'div','','rankTop');
+ const title=node(top,'div','','playerTitle');
+ const back=node(title,'button','‹ Rangliste');
+ back.onclick=()=>{
+  profile=null;showRanking();
+  const list=area.querySelector('.rankScroll');
+  if(list)list.scrollTop=view.scroll
+ };
+ node(title,'h2',view.name);
+ disciplineFilters(top,view.filter,all.map(g=>g.record),filter=>{
+  view.filter=filter;view.expanded.clear();view.offset=0;showRanking()
+ });
+ const counts={wins:0,losses:0,draws:0,unrated:0};
+ for(const game of games)counts[game.outcome]++;
+ const rated=games.length-counts.unrated;
+ const summary=node(area,'div','','playerStats');
+ for(const [label,value] of [['Partien',games.length],['Siege',counts.wins],['Remis',counts.draws],
+   ['Niederlagen',counts.losses],['Siegquote',rated?(100*counts.wins/rated).toLocaleString('de-DE',{maximumFractionDigits:1})+' %':'–']]){
+  const metric=node(summary,'div','');
+  node(metric,'b',value);node(metric,'span',label)
+ }
+ if(counts.unrated)node(area,'p',counts.unrated+' ohne Wertung · Die Siegquote berücksichtigt nur gewertete Partien.','rankMeta');
+ const list=node(area,'div','','playerGames');
+ if(!games.length)node(list,'p','Keine Partien in dieser Auswahl.');
+ const labels={wins:'Sieg',losses:'Niederlage',draws:'Remis',unrated:'Ohne Wertung'};
+ for(const {record:r,outcome} of games){
+  const item=node(list,'details',''),head=node(item,'summary','');
+  node(head,'b',labels[outcome],'outcome result-'+outcome);
+  const meta=node(head,'span','','playerMeta');
+  node(meta,'b',disciplines[r.type]||'Ohne Angabe');
+  node(meta,'span',closedAt(r)+' Uhr');
+  const results=node(head,'span','','playerScores');
+  r.names.forEach((name,i)=>{
+   const chip=node(results,'span','',playerKey(name)===playerKey(view.name)?'ownScore':'');
+   node(chip,'span',name||'–');node(chip,'b',r.points[i])
+  });
+  const body=node(item,'div','','playerBody');
+  function expand(){
+   if(body.children.length)return;
+   node(body,'p',r.kind+(r.goal?' · Ziel '+r.goal:'')+(r.opening?' · '+openingText(r):''),'rankMeta');
+   drawSequence(body,r)
+  }
+  if(view.expanded.has(r.uid)){item.open=true;expand()}
+  item.ontoggle=()=>{
+   if(item.open){view.expanded.add(r.uid);expand()}
+   else view.expanded.delete(r.uid)
+  }
+ }
+ list.scrollTop=view.offset||0;
+ list.onscroll=()=>{view.offset=list.scrollTop}
+}
 function standings(records,filter='all'){
  const players=new Map();
  let counted=0,skipped=0;
  for(const r of records){
   if(filter!=='all'&&(r.type||'unknown')!==filter)continue;
-  const names=r.names.map(name=>name.normalize('NFC').trim().replace(/\s+/g,' '));
-  const keys=names.map(name=>name.toLocaleLowerCase('de-DE'));
-  if(keys.length<2||keys.includes('')||new Set(keys).size!==keys.length||
-     (!r.entries.length&&r.points.every(v=>v===0))){skipped++;continue}
+  const {names,keys,eligible,outcomes}=matchResults(r);
+  if(!eligible){skipped++;continue}
   counted++;
-  const best=Math.max(...r.points),draw=r.points.filter(v=>v===best).length>1;
   keys.forEach((key,i)=>{
    const p=players.get(key)||{name:names[i],games:0,wins:0,draws:0,losses:0};
    p.games++;
-   if(r.points[i]!==best)p.losses++;
-   else if(draw)p.draws++;
-   else p.wins++;
+   p[outcomes[i]]++;
    players.set(key,p)
   })
  }
@@ -252,17 +341,11 @@ function showRanking(){
  $('rankTab').setAttribute('aria-pressed',true);
  for(const id of ['players','target','typeLabel','board','bottom'])$(id).hidden=true;
  const area=$('ranking');area.hidden=false;area.replaceChildren();
+ if(profile){renderProfile(area,profile);return}
  const {rows,counted,skipped}=standings(s.history||[],rankingFilter);
  const top=node(area,'div','','rankTop');
  node(top,'h2','Ewige Rangliste');
- const filters=node(top,'nav','');
- const options=[['all','Alle'],...Object.entries(disciplines)];
- if(rankingFilter==='unknown'||s.history?.some(r=>!r.type))options.push(['unknown','Ohne Angabe']);
- for(const [key,title] of options){
-  const button=node(filters,'button',title);
-  button.setAttribute('aria-pressed',key===rankingFilter);
-  button.onclick=()=>{rankingFilter=key;showRanking()}
- }
+ disciplineFilters(top,rankingFilter,s.history||[],key=>{rankingFilter=key;showRanking()});
  node(area,'p',counted+' gewertete Partien · '+rows.length+' Spieler'+(skipped?' · '+skipped+' ohne Wertung':''),'rankMeta');
  if(!rows.length)node(area,'p','Noch keine gewerteten Partien in dieser Auswahl.');
  else{
@@ -272,13 +355,17 @@ function showRanking(){
   for(const p of rows){
    const tr=table.insertRow();
    if(p.rank===1)tr.className='leader';
-   for(const val of [p.rank,p.name,p.games,p.wins,p.draws,p.losses,(100*p.wins/p.games).toLocaleString('de-DE',{maximumFractionDigits:1})+' %'])tr.insertCell().textContent=val
+   tr.insertCell().textContent=p.rank;
+   const player=node(tr.insertCell(),'button',p.name,'rankPlayer');
+   player.setAttribute('aria-label','Alle Partien von '+p.name);
+   player.onclick=()=>openProfile(p.name,wrap.scrollTop);
+   for(const val of [p.games,p.wins,p.draws,p.losses,(100*p.wins/p.games).toLocaleString('de-DE',{maximumFractionDigits:1})+' %'])tr.insertCell().textContent=val
   }
  }
  node(area,'p','Ein Gesamtsieg je Partie · Bei Gleichstand an der Spitze erhalten die Führenden ein Remis. Sortiert nach Siegen, dann Siegquote.','rankMeta');
  if(skipped)node(area,'small','Ohne Wertung bleiben Solospiele, leere Spielstände und Partien mit fehlenden oder doppelten Namen.')
 }
-$('rankTab').onclick=showRanking;
+$('rankTab').onclick=()=>{profile=null;showRanking()};
 
 // A manual entry is [player index, delta]. A planned win is [plan ID, game number].
 // The winner is resolved from the result so correcting a winner keeps the original slot.

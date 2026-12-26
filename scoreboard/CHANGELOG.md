@@ -1,3 +1,9 @@
+## 1.5.0
+
+- Spielernamen in der ewigen Rangliste öffnen alle archivierten Partien der Person, neueste zuerst.
+- Nach Spielart filtern und einzelne Ergebnisse für Siegerfolge, Punkteverlauf und gespeicherte Anstoßdaten aufklappen.
+- Partien ohne Wertung sind gekennzeichnet und zählen nicht zur Siegquote.
+
 ## 1.4.1
 
 - Im Archiv entfällt die zusätzliche Begegnungstabelle unter der Siegerfolge. Die gespeicherten Ergebnisse bleiben erhalten.

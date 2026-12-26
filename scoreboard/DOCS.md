@@ -61,3 +61,9 @@ Unter „Vergangene Partien“ eine Partie aufklappen. Die nummerierten Karten z
 - Im Spielplan überschreibt ein korrigierter Sieger den alten an derselben Stelle. Wird eine Wertung entfernt und später neu erfasst, steht sie am Ende.
 - Beim freien Zählen speichert jedes Plus einen Sieg. Minus nimmt den letzten manuellen Punkt dieses Spielers zurück. „Rückgängig“ macht die letzte manuelle Eingabe rückgängig. Sammelbuchungen über den Nummernblock werden als ein Schritt gezeigt. Bei 14/1 sind auch Punktabzüge im Verlauf sichtbar.
 - Ältere Zweierserien enthalten die Reihenfolge der Begegnungen. Bei älteren Mehrspielerplänen zeigt das Archiv die Sieger in Spielplanreihenfolge. Aus reinen Endständen lässt sich keine Reihenfolge rekonstruieren.
+
+## Spieleransicht
+
+Auf einen Namen in der ewigen Rangliste tippen, um alle archivierten Partien dieser Person zu sehen. Die Ansicht beginnt bei allen Spielarten. Die Liste zeigt Datum, Spielart und die Endstände aller Beteiligten. Der eigene Stand ist hervorgehoben. Die jüngste Partie steht oben.
+
+Ein Tipp auf eine Partie zeigt den gespeicherten Verlauf und, falls vorhanden, Lag und erstes Break. Bei „Ohne Wertung“ wird die Partie in der persönlichen Liste angezeigt, aber für die Siegquote ausgelassen. Die Anzahl der Partien kann daher von der gewerteten Anzahl in der Rangliste abweichen. „‹ Rangliste“ führt zum vorherigen Filter zurück.

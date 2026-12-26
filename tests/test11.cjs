@@ -161,3 +161,36 @@ vm.runInContext(`
  assert.equal(view.steps.at(-1).score.join(),'13,1');
 }
 `,ctx);console.log('Archive order, manual corrections, mixed scoring, doubles, legacy and 14/1 OK')
+
+vm.runInContext(`
+{
+ const rec=(time,names,points,type)=>({uid:'r'+time,time,names,points,manual:[...points],entries:[],kind:'Freies Spiel',type});
+ s=JSON.parse(JSON.stringify(initial));s.count=2;
+ s.history=[
+  rec(1,['Ada','Ben'],[5,2],'8'),rec(5,['Cleo',' ADA '],[50,32],'14/1'),
+  rec(3,['Ada','Ben','Cleo'],[4,4,0],'9'),rec(2,['Ben','Cleo'],[5,3],'8'),
+  rec(6,['Ada'],[16]),rec(4,['Ada','ada'],[1,2],'8')
+ ];
+ const personal=playerGames(s.history,'ada');
+ assert.equal(personal.map(g=>g.record.time).join(),'6,5,4,3,1');
+ assert.equal(personal.map(g=>g.outcome).join(),'unrated,losses,unrated,draws,wins');
+ assert.equal(playerGames(s.history,'ADA','unknown').length,1);
+ assert.equal(standings(s.history).rows.find(p=>p.name==='Ada').games,3);
+ rankingFilter='8';$('rankTab').onclick();
+ const area=$('ranking'),rank=area.children[2].children[0];
+ rank.children[1].children[1].children[0].onclick();
+ assert.equal(profile.name,'Ada');assert.equal(profile.filter,'all');
+ const list=()=>area.children.at(-1);
+ assert.equal(list().children.length,5);
+ const match=list().children[1];match.open=true;match.ontoggle();
+ assert(match.children[1].children.length>0);
+ paint();assert(list().children[1].open);
+ area.children[0].children[1].children[4].onclick();
+ assert.equal(profile.filter,'14/1');assert.equal(list().children.length,1);
+ assert.equal(list().children[0].children[0].children[0].textContent,'Niederlage');
+ s.history=s.history.filter(r=>r.time!==5);paint();
+ assert.equal(playerGames(s.history,'Ada','14/1').length,0);
+ area.children[0].children[0].children[0].onclick();
+ assert.equal(profile,null);assert.equal(rankingFilter,'8');
+}
+`,ctx);console.log('Player detail navigation, results, filters, synchronization and unranked games OK')
