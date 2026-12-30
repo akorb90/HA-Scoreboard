@@ -12,12 +12,12 @@ function cachedState(){
  try{return JSON.parse(localStorage.getItem(cacheKey))}catch{return null}
 }
 function forget(){try{localStorage.removeItem(cacheKey)}catch{}}
-async function call(data){
+async function call(data,revision=rev){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
  try{
   const res=await fetch('./api/state',{method:'POST',credentials:'same-origin',cache:'no-store',
    headers:{'Content-Type':'application/json','X-Scoreboard':'1'},
-   body:JSON.stringify({revision:rev,data}),signal:controller.signal});
+   body:JSON.stringify({revision,data}),signal:controller.signal});
   if(res.status===413)throw Error('Speichergrenze erreicht · Archiv verkleinern');
   const body=await res.json();
   if(!res.ok)throw Error(({
@@ -80,10 +80,12 @@ async function pump(){
 async function poll(){
  if(busy||$('conflict').open)return;
  if(pending&&ready){pump();return}
+ if($('editDialog').open)return;
  if(ready&&(document.activeElement?.tagName==='INPUT'||document.hidden))return;
  busy=true;
  try{
   const result=await call();
+  if($('editDialog').open)return;
   if(pending){if(result.revision!==rev)conflict();return}
   if(result.revision!==rev){
    const first=!ready;
@@ -209,20 +211,6 @@ function fillTypes(el){
 }
 fillTypes($('discipline'));
 $('discipline').onchange=e=>{setType(active(),e.target.value);refresh();if(!$('plans').hidden)setupPlan()};
-function archiveType(parent,r){
- const label=node(parent,'label','Spielart');
- const pick=node(label,'select','');
- if(!r.type)pick.add(new Option('Ohne Angabe',''));
- fillTypes(pick);pick.value=r.type||'';
- pick.onchange=()=>{
-  const id=Object.keys(s.live||{}).find(k=>s.live[k]===r.uid);
-  if(pick.value){
-   if(id)setType(id,pick.value);
-   r.type=pick.value
-  }else delete r.type;
-  if(save())showHistory()
- }
-}
 function playerName(name){
  return name.normalize('NFC').trim().replace(/\s+/g,' ')
 }
@@ -728,8 +716,8 @@ function openingText(record){
  const o=record.opening;
  return o?'Lag: '+record.names[o.lag]+' · Erstes Break: '+record.names[o.first]:'Lag & erstes Break'
 }
-function prepareOpening(record=null){
- const source=record||s,dialog=$('openingDialog');
+function prepareOpening(){
+ const source=s,dialog=$('openingDialog');
  function step(lag){
   const first=lag!==undefined;
   $('openingTitle').textContent=first?'Wer hat das erste Break?':'Wer hat das Ausstoßen (Lag) gewonnen?';
@@ -744,18 +732,6 @@ function prepareOpening(record=null){
    b.onclick=()=>{
     if(!first){step(player);return}
     const opening={lag,first:player};
-    if(record){
-     if(!s.history?.includes(record))return;
-     $('openingTitle').textContent='Archivangaben ändern?';
-     $('openingInfo').textContent=openingText({names:record.names,opening})+' · Erfasste Einzelanstöße bleiben erhalten.';
-     choices.replaceChildren();
-     node(choices,'button','Änderung bestätigen').onclick=()=>{
-      if(!s.history?.includes(record))return;
-      record.opening=opening;dialog.close();if(save())showHistory()
-     };
-     $('openingBack').onclick=()=>step(lag);
-     return
-    }
     if(!s.opening||s.opening.first!==player){
      delete s.breakSeed;
      if(s.duel?.length&&!s.scores[0]&&!s.scores[1])s.duel[0].breaker=player
@@ -1118,7 +1094,324 @@ $('confirmRemove').onclick=()=>{
  if(save())showHistory()
 };
 
-function showHistory(){
+// Work on an isolated copy. No changes to the board or the archive until confirmation.
+function draftFor(r){
+ const copy=JSON.parse(JSON.stringify(r)),base=[...copy.manual];
+ copy.goal??=0;
+ const byNum=new Map(copy.entries.map(e=>[e.num,e])),events=[];
+ for(const item of copy.sequence||[]){
+  if(Array.isArray(item)){
+   events.push({player:item[0],delta:item[1]});
+   base[item[0]]-=item[1]
+  }else if(byNum.has(item)){
+   events.push({match:byNum.get(item)});byNum.delete(item)
+  }
+ }
+ const earlier=[...byNum.values()].map(match=>({match,legacy:true}));
+ return {record:copy,base,events:[...earlier,...events],size:copy.size??copy.entries.length}
+}
+function draftTotals(d){
+ const manual=[...d.base],wins=manual.map(()=>0);
+ for(const event of d.events){
+  if(event.match)for(const p of winningPlayers(event.match))wins[p]++;
+  else manual[event.player]+=event.delta
+ }
+ return {manual,points:wins.map((n,i)=>n+manual[i])}
+}
+function adjustFinal(d,i,target){
+ const delta=target-draftTotals(d).points[i];
+ if(!delta)return;
+ if(!d.events.length)d.base[i]+=delta;
+ else{
+  let left=delta;
+  while(left){
+   const amount=Math.max(-9999,Math.min(9999,left));
+   d.events.push({player:i,delta:amount});left-=amount
+  }
+ }
+}
+function resizeRoster(d,amount){
+ const r=d.record;
+ if(amount<1||amount>6)return;
+ if(amount<r.names.length){
+  if(d.events.some(e=>e.match?[...e.match.g].some(v=>+v>=amount):e.player>=amount))
+   throw Error('Bitte zuerst die betroffenen Begegnungen und Punkte im Spielverlauf ändern oder entfernen.');
+  r.names.length=d.base.length=amount
+ }
+ while(r.names.length<amount){r.names.push('Spieler '+(r.names.length+1));d.base.push(0)}
+ if(amount!==2)delete r.opening;
+ if(amount===1)r.kind='Freies Spiel';
+ if(amount!==2&&r.kind==='Wechselanstoß')r.kind='Einzel';
+ if(![4,6].includes(amount)&&r.kind==='Einzel + Doppel')r.kind='Einzel'
+}
+function addMatch(d,doubles=false){
+ const count=d.events.filter(e=>e.match).length;
+ const used=new Set(d.events.filter(e=>e.match).map(e=>e.match.num));
+ let num=1;while(used.has(num))num++;
+ const g=doubles?'01230':'01'+(d.record.names.length===2?((d.record.opening?.first??0)^count%2):0);
+ d.events.push({match:{num,g,side:1}});
+ if(doubles)d.record.kind='Einzel + Doppel';
+ else if(d.record.kind==='Freies Spiel')d.record.kind=d.record.names.length===2?'Wechselanstoß':'Einzel';
+ d.size=Math.max(d.size,count+1,num)
+}
+function moveEvent(d,index,step){
+ const target=index+step;
+ if(target<0||target>=d.events.length)return;
+ const [event]=d.events.splice(index,1);
+ d.events.splice(target,0,event);
+ // An explicit reordering supplies an order for formerly unordered matches.
+ for(const row of d.events)delete row.legacy
+}
+function editResult(d){
+ const r=d.record,names=r.names.map(playerName),n=names.length;
+ if(names.some(v=>!v||v.length>24))throw Error('Alle Namen müssen 1 bis 24 Zeichen lang sein.');
+ if(new Set(names.map(playerKey)).size!==n)throw Error('Jeder Spieler braucht einen eigenen Namen.');
+ if(!Number.isSafeInteger(r.time))throw Error('Bitte das Abschlussdatum prüfen.');
+ if(!Number.isInteger(r.goal)||r.goal<0||r.goal>9999)throw Error('Das Spielziel muss zwischen 0 und 9999 liegen.');
+ if(r.opening&&![r.opening.lag,r.opening.first].every(v=>v===0||v===1))throw Error('Bitte Lag und erstes Break gemeinsam auswählen oder beide offen lassen.');
+ const entries=[],sequence=[],numbers=new Set();
+ for(const row of d.events){
+  if(row.match){
+   const e=row.match,players=[...e.g.slice(0,-1)],breaker=e.g.at(-1);
+   if(!Number.isInteger(e.num)||e.num<1||e.num>99999||numbers.has(e.num))throw Error('Spielnummern müssen positiv und eindeutig sein.');
+   if(![2,4].includes(players.length)||players.some(p=>+p>=n)||new Set(players).size!==players.length||!players.includes(breaker)||![1,2].includes(e.side))
+    throw Error('Bitte die Paarung und den Anstoß bei Spiel '+e.num+' prüfen.');
+   if(players.length===4&&(![4,6].includes(n)||r.kind!=='Einzel + Doppel'))throw Error('Doppel benötigen 4 oder 6 Spieler und das Format Einzel + Doppel.');
+   entries.push({...e});numbers.add(e.num);
+   if(!row.legacy)sequence.push(e.num)
+  }else{
+   if(!Number.isInteger(row.player)||row.player<0||row.player>=n||!Number.isInteger(row.delta)||!row.delta||Math.abs(row.delta)>9999)
+    throw Error('Bitte Spieler und Punkte im Verlauf prüfen. Null ist keine Punkteänderung.');
+   sequence.push([row.player,row.delta])
+  }
+ }
+ if(!Number.isInteger(d.size)||d.size<entries.length||d.size>99999)throw Error('Die geplante Spielanzahl muss mindestens der Zahl erfasster Begegnungen entsprechen.');
+ const {points,manual}=draftTotals(d);
+ if(manual.some(v=>!Number.isInteger(v)||Math.abs(v)>9999))throw Error('Manuelle Punkte müssen zwischen −9999 und 9999 liegen.');
+ return {...r,names,entries,sequence,points,manual,size:d.size}
+}
+const berlinTime=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function localMinute(time){return berlinTime.format(time).replace(' ','T')}
+function parseMinute(value,previous){
+ if(!value)return NaN;
+ if(Number.isFinite(previous)&&localMinute(previous)===value)return previous;
+ const utc=Date.parse(value+'Z');
+ if(!Number.isFinite(utc))return NaN;
+ for(const shift of [2,1]){
+  const instant=utc-shift*3600000;
+  if(localMinute(instant)===value)return instant
+ }
+ return NaN
+}
+let editing=null;
+function editButton(parent,title,action){
+ const el=node(parent,'button',title);el.type='button';el.onclick=action;return el
+}
+function editField(parent,label,value,options,change){
+ const wrap=node(parent,'label',label);
+ const el=node(wrap,Array.isArray(options)?'select':'input','');
+ if(Array.isArray(options)){
+  for(const [key,text] of options)el.add(new Option(text,key))
+ }else{
+  el.type=options;
+  if(options==='text')el.maxLength=24;
+  if(options==='number')el.step='1'
+ }
+ el.value=String(value);
+ el.onchange=()=>{
+  editError('');editing.invalid=false;
+  try{
+   if(el.type==='number'&&(el.value===''||!Number.isSafeInteger(Number(el.value))||Math.abs(Number(el.value))>99999))
+    throw Error('Bitte eine gültige ganze Zahl eingeben.');
+   change(el.type==='number'?Number(el.value):el.value);
+   value=el.value
+  }catch(e){el.value=String(value);editError(e.message);editing.invalid=true}
+ };
+ return el
+}
+function editError(text){$('editError').textContent=text}
+function scoreLine(r){return r.names.map((name,i)=>name+' '+r.points[i]).join(' · ')}
+function editMeta(d,area){
+ const r=d.record,n=r.names.length;
+ const grid=node(area,'div','','editGrid');
+ editField(grid,'Abschluss · Berlin',localMinute(r.time),'datetime-local',x=>{const t=parseMinute(x,r.time);if(!Number.isFinite(t))throw Error('Ungültige Berliner Ortszeit.');r.time=t});
+ const types=Object.entries(disciplines);
+ editField(grid,'Spielart',r.type||'',[['','Ohne Angabe'],...types],x=>{
+  if(x)r.type=x;else delete r.type;
+  renderEdit()
+ });
+ editField(grid,r.type==='14/1'?'Zielpunkte · 0 = offen':'Gewinnspiele · 0 = offen',r.goal,'number',x=>r.goal=x);
+ const kinds=['Freies Spiel','Einzel'];
+ if(n===2)kinds.push('Wechselanstoß');
+ if([4,6].includes(n))kinds.push('Einzel + Doppel');
+ if(!kinds.includes(r.kind))kinds.push(r.kind);
+ editField(grid,'Format',r.kind,kinds.map(k=>[k,k]),x=>r.kind=x);
+ editField(grid,'Spieler',n,six.map(i=>[i+1,i+1]),x=>{resizeRoster(d,+x);renderEdit()});
+ editField(grid,'Geplante Begegnungen',d.size,'number',x=>d.size=x);
+ const {points}=draftTotals(d);
+ const roster=node(area,'div','','editRoster');
+ r.names.forEach((name,i)=>{
+  const card=node(roster,'div','','editSeat');
+  card.style.setProperty('--seat',colors[i]);
+  editField(card,'Spieler '+(i+1),name,'text',x=>{
+   r.names[i]=x;
+   if(n===2)for(const id of ['editLag','editFirst'])$(id).options[i+1].text=x
+  });
+  editField(card,'Endstand',points[i],'number',x=>{
+   if(Math.abs(x)>9999)throw Error('Endstand außerhalb des zulässigen Bereichs.');
+   adjustFinal(d,i,x)
+  })
+ });
+ node(area,'p','Eine Änderung des Endstands wird bei vorhandenem Verlauf als Punktekorrektur angefügt. Für einen falsch erfassten Sieger die Begegnung im Spielverlauf ändern.','editHint');
+ if(n===2){
+  const pair=node(area,'div','','editPair');
+  for(const [key,title,id] of [['lag','Lag gewonnen','editLag'],['first','Erstes Break','editFirst']]){
+   const choices=[['','Offen'],...r.names.map((v,i)=>[i,v])];
+   const pick=editField(pair,title,r.opening?.[key]??'',choices,x=>{
+    r.opening??={};
+    if(x==='')delete r.opening[key];else r.opening[key]=+x;
+    if(!Object.keys(r.opening).length)delete r.opening
+   });
+   pick.id=id
+  }
+  node(area,'p','Die Angabe zum ersten Break ändert bereits erfasste Einzelanstöße nicht.','editHint')
+ }
+}
+function editEvents(d,area){
+ const r=d.record,players=r.names.map((v,i)=>[i,v]);
+ const toolbar=node(area,'div','','editTools');
+ function append(fn){fn();renderEdit();area.scrollTop=area.scrollHeight}
+ editButton(toolbar,'+ Punkte',()=>append(()=>d.events.push({player:0,delta:1})));
+ if(players.length>=2)editButton(toolbar,'+ Einzel',()=>append(()=>addMatch(d)));
+ if([4,6].includes(players.length))editButton(toolbar,'+ Doppel',()=>append(()=>addMatch(d,true)));
+ if(d.base.some(Boolean)){
+  node(area,'p','Punkte ohne erfasste Reihenfolge','editHint');
+  const grid=node(area,'div','','editGrid');
+  r.names.forEach((name,i)=>editField(grid,name,d.base[i],'number',x=>d.base[i]=x))
+ }
+ if(!d.events.length)node(area,'p','Noch keine Einträge im Spielverlauf.','editHint');
+ if(d.events.some(e=>e.legacy))node(area,'p','Ältere Begegnungen stehen zuerst in gespeicherter Reihenfolge. Beim Verschieben wird die angezeigte Reihenfolge übernommen.','editHint');
+ d.events.forEach((row,i)=>{
+  const box=node(area,'div','','editEvent');
+  const actions=node(box,'div','','editTools');
+  node(actions,'strong','#'+(i+1)+' · '+(!row.match?'Punkte':row.match.g.length===5?'Doppel':'Einzel'));
+  editButton(actions,'↑',()=>{moveEvent(d,i,-1);renderEdit()}).disabled=i===0;
+  editButton(actions,'↓',()=>{moveEvent(d,i,1);renderEdit()}).disabled=i===d.events.length-1;
+  editButton(actions,'Entfernen',()=>{
+   const before=d.events.filter(x=>x.match).length;
+   if(row.match&&d.size===before)d.size--;
+   d.events.splice(i,1);renderEdit()
+  }).className='deleteEvent';
+  if(!row.match){
+   const grid=node(box,'div','','editPair');
+   editField(grid,'Spieler',row.player,players,x=>row.player=+x);
+   editField(grid,'Punkte (+/−)',row.delta,'number',x=>row.delta=x);
+   return
+  }
+  const m=row.match,ids=[...m.g.slice(0,-1)],half=ids.length/2;
+  const grid=node(box,'div','','editMatch');
+  if([4,6].includes(players.length)){
+   editButton(actions,half===1?'Zum Doppel':'Zum Einzel',()=>{
+    const others=six.slice(0,players.length).map(String).filter(p=>!ids.includes(p));
+    const slots=half===1?[ids[0],others[0],ids[1],others[1]]:[ids[0],ids[2]];
+    const breaker=ids.indexOf(m.g.at(-1))>=half?slots[slots.length/2]:slots[0];
+    m.g=slots.join('')+(slots.includes(m.g.at(-1))?m.g.at(-1):breaker);
+    if(half===1)r.kind='Einzel + Doppel';
+    renderEdit()
+   })
+  }
+  editField(grid,'Spiel-Nr.',m.num,'number',x=>m.num=x);
+  const teams=node(grid,'div','','editTeams');
+  ids.forEach((p,k)=>editField(teams,(k<half?'A':'B')+(half===1?'':' '+(k%2+1)),p,players,x=>{
+   const other=ids.indexOf(x);
+   if(other>=0)ids[other]=ids[k];
+   ids[k]=x;
+   const breaker=m.g.at(-1);
+   m.g=ids.join('')+(ids.includes(breaker)?breaker:x);
+   renderEdit()
+  }));
+  editField(grid,'Anstoß',m.g.at(-1),ids.map(p=>[p,r.names[p]]),x=>m.g=ids.join('')+x);
+  const options=[1,2].map(side=>[side,ids.slice((side-1)*half,side*half).map(p=>r.names[p]).join(' + ')]);
+  editField(grid,'Sieger',m.side,options,x=>m.side=+x)
+ })
+}
+function renderEdit(){
+ const {draft,tab}=editing,area=$('editContent'),offset=area.scrollTop;
+ area.replaceChildren();
+ $('editMeta').setAttribute('aria-pressed',tab==='meta');
+ $('editEvents').setAttribute('aria-pressed',tab==='events');
+ if(tab==='meta')editMeta(draft,area);else editEvents(draft,area);
+ area.scrollTop=offset
+}
+function beginEdit(original){
+ editing={original,draft:draftFor(original),tab:'meta'};
+
+ editError('');renderEdit();$('editContent').scrollTop=0;
+ $('editDialog').showModal()
+}
+for(const [id,tab] of [['editMeta','meta'],['editEvents','events']]){
+ $(id).onclick=()=>{editing.tab=tab;editError('');renderEdit();$('editContent').scrollTop=0}
+}
+$('editCancel').onclick=()=>$('editDialog').close();
+$('editDialog').onclose=()=>{editing=null};
+function editedState(current,original,record){
+ const old=current.history?.find(r=>r.uid===original.uid);
+ if(!old||JSON.stringify(old)!==JSON.stringify(original))
+  throw Error('Diese Partie wurde auf einem anderen Gerät geändert oder gelöscht. Bitte schließen und neu öffnen.');
+ const next={...current,history:current.history.map(r=>r===old?record:r)};
+ // A finished plan may still be visible on the live board. Freeze its edited archive copy.
+ for(const [id,uid] of Object.entries(current.live||{})){
+  if(uid!==record.uid)continue;
+  next.live={...next.live};delete next.live[id];
+  next.removedLive={...next.removedLive,[id]:true}
+ }
+ return next
+}
+$('editReview').onclick=()=>{
+ if(!editing)return;
+ if(editing.invalid){editing.invalid=false;return}
+ try{
+  const r=editResult(editing.draft);
+  editing.result=r;
+  $('editSummary').textContent=closedAt(r)+' Uhr · '+(disciplines[r.type]||'Ohne Angabe')+
+   ' · '+r.kind+' · '+(r.goal?'Ziel '+r.goal:'Offenes Ziel')+' · '+r.entries.length+' Begegnungen';
+  $('editFinal').textContent=scoreLine(r);
+  $('editNotice').textContent='Nur dieser Archiveintrag wird geändert. Rangliste und Gegnerbilanz werden neu berechnet. Der laufende Zähler bleibt unverändert.'+
+   (Object.values(s.live||{}).includes(r.uid)?' Der Archivstand wird vom laufenden Spielplan getrennt.':'');
+  $('editFailure').textContent='';
+  $('editConfirm').showModal()
+ }catch(e){editError(e.message)}
+};
+$('editBack').onclick=()=>$('editConfirm').close();
+$('editConfirm').oncancel=e=>{if($('editCommit').disabled)e.preventDefault()};
+$('editCommit').onclick=async()=>{
+ if(!editing?.result||!$('editConfirm').open||$('editCommit').disabled)return;
+ const error=$('editFailure');
+ if(!ready||busy||pending){error.textContent='Synchronisierung läuft. Bitte kurz warten und erneut speichern.';return}
+ const {original,result}=editing;
+ busy=writing=true;
+ $('editBack').disabled=$('editCommit').disabled=true;
+ error.textContent='Speichern …';
+ try{
+  const remote=await call();
+  const current=remote.revision===rev?s:remote.data;
+  if(!current)throw Error('Spielstand nicht verfügbar.');
+  const next=editedState(current,original,result);
+  const response=await call(next,remote.revision);
+  if(response.conflict)throw Error('Gleichzeitige Änderung. Bitte erneut speichern.');
+  if(remote.revision!==rev)stack=[];
+  s=next;rev=response.revision;
+  $('editConfirm').close();$('editDialog').close();
+  [...$('board').children].forEach((a,i)=>a.querySelector('input').value=s.names[i]);
+  showHistory(result.uid);status('')
+ }catch(e){error.textContent=e.message}
+ finally{
+  busy=writing=false;
+  $('editBack').disabled=$('editCommit').disabled=false
+ }
+};
+
+function showHistory(reopen){
  selectTab(false);$('arenaTab').setAttribute('aria-pressed',false);
  $('pastTab').setAttribute('aria-pressed',true);
  for(const id of ['players','target','typeLabel','board','bottom'])$(id).hidden=true;
@@ -1135,16 +1428,14 @@ function showHistory(){
     const chip=node(rank,'b',name+'  ·  '+score);chip.style.color=colors[i]
   });
   const actions=node(d,'div','','archiveActions');
-  archiveType(actions,r);
-  if(r.names.length===2){
-   if(r.opening)node(d,'p',openingText(r),'openingRecord');
-   node(actions,'button',r.opening?'Lag / Break ändern':'Lag / Break ergänzen','openingEdit').onclick=()=>prepareOpening(r)
-  }
+  node(actions,'button','Partie bearbeiten','editGame').onclick=()=>beginEdit(r);
+  if(r.names.length===2&&r.opening)node(d,'p',openingText(r),'openingRecord');
   const timeline=node(d,'div','');
   d.ontoggle=()=>{
    if(!d.open||timeline.children.length)return;
    drawSequence(timeline,r)
   };
+  if(reopen===r.uid){d.open=true;d.scrollIntoView?.({block:'nearest'})}
   const remove=node(actions,'button','Partie löschen');
   remove.setAttribute('aria-label','Partie löschen: '+titleFor(r)+' · '+closedAt(r));
   remove.onclick=()=>askRemove(r);

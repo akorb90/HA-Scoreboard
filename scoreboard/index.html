@@ -58,6 +58,19 @@
 <dialog id="ask"><h2>Partie abschließen?</h2>
 <p id="finishNames"></p><p id="finishInfo"></p><p>Alle sechs Zähler und der aktive Spielplan werden zurückgesetzt. Die Namen bleiben erhalten.</p>
 <form method="dialog"><button autofocus>Abbrechen</button> <button id="yes">Abschließen &amp; Reset</button></form></dialog>
+<dialog id="editDialog" aria-labelledby="editTitle">
+<div class="editTop"><h2 id="editTitle">Partie bearbeiten</h2>
+<nav><button id="editMeta">Partie &amp; Ergebnis</button><button id="editEvents">Spielverlauf</button></nav></div>
+<div id="editContent"></div>
+<div id="editError" role="alert"></div>
+<div class="opts"><button id="editCancel">Abbrechen</button><button id="editReview">Änderungen prüfen</button></div>
+</dialog>
+<dialog id="editConfirm" aria-labelledby="editConfirmTitle">
+<h2 id="editConfirmTitle">Änderungen speichern?</h2>
+<p id="editSummary"></p><strong id="editFinal"></strong><p id="editNotice"></p>
+<div id="editFailure" role="alert"></div>
+<div class="opts"><button id="editBack" autofocus>Zurück</button><button id="editCommit">Speichern</button></div>
+</dialog>
 <dialog id="removeGame" aria-labelledby="removeHeading">
 <h2 id="removeHeading">Partie endgültig löschen?</h2>
 <p id="deleteTitle"></p><p id="deleteDate"></p>

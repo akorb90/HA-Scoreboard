@@ -1,3 +1,9 @@
+## 1.7.0
+
+- Abgeschlossene Partien in zwei Ansichten bearbeiten und den Endstand vor dem Speichern prüfen.
+- Spielart, Gewinnspiele, Datum, Format, Spieler, Punkte, Lag und Anstoß lassen sich korrigieren. Einzelne Begegnungen und Punkte können geändert, verschoben, ergänzt oder entfernt werden.
+- Ein veralteter Entwurf überschreibt keine zwischenzeitlich geänderte Partie.
+
 ## 1.6.0
 
 - Neuer Bereich „Gegnerbilanz“ im Spielerprofil mit Siegen, Remis, Niederlagen und Siegquote pro Gegner.

@@ -263,3 +263,36 @@ article[data-break=yes] .info strong{color:#9df2d2;letter-spacing:.03em}
  .opponentHeading{font-size:12px}
  .opponentResult{grid-template-columns:90px 145px 90px minmax(0,1fr);font-size:14px}
 }
+
+.archiveActions .editGame,#editReview,#editCommit,#editDialog nav button[aria-pressed=true]{background:#9df2d2;color:#092820}
+#editDialog[open]{display:flex;flex-direction:column;gap:12px;width:min(1080px,96vw);height:min(820px,96dvh);max-height:96dvh;padding:18px}
+.editTop,.editTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.editTop,#editDialog .opts,#editConfirm .opts{justify-content:space-between}
+.editTop h2,#editConfirm h2{margin:0}
+#editContent{overflow:auto;min-height:0;flex:1;padding:4px;overscroll-behavior:contain}
+#editDialog label{display:grid;grid-template-columns:100%;gap:5px;color:#b4cadb;font-size:14px;min-width:0}
+#editDialog input,#editDialog select{font-size:17px;font-weight:600;min-height:46px;color:white;width:100%;border:1px solid #394f63;background:#0b1521;padding:6px 10px;border-radius:10px;text-overflow:ellipsis}
+#editDialog input:focus,#editDialog select:focus{outline:2px solid #9df2d2}
+.editGrid,.editPair,.editRoster,.editMatch,.editTeams,.editSeat{display:grid;gap:12px;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr))}
+.editGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.editRoster{margin:18px 0 10px}
+.editSeat,.editEvent{padding:12px;background:#1f3345;border-radius:14px}
+.editSeat{grid-template-columns:minmax(0,1fr) 115px;border-left:4px solid var(--seat)}
+.editEvent{margin:10px 0}
+.editEvent strong{margin-right:auto}
+.editTools button{background:#30485d;min-height:44px}
+.editEvent .editTools{margin-bottom:10px}
+.editEvent button.deleteEvent{color:#ffb5ad;background:#382329}
+.editMatch{grid-template-columns:92px 2fr 1fr 1.3fr}
+.editHint,#editNotice{color:#b4cadb;font-size:14px;line-height:1.45}
+#editConfirm{width:min(540px,94vw);overflow-wrap:anywhere}
+#editFinal{color:#9df2d2;font-size:21px}
+#editError,#editFailure{color:#ffb5ad;font-size:15px}
+#editFailure:not(:empty){margin-bottom:12px}
+#editError:empty{display:none}
+@media(max-width:880px){
+ .editMatch{grid-template-columns:100px 1fr}
+ #editDialog[open]{padding:12px}
+ .editSeat{grid-template-columns:minmax(0,1fr) 90px}
+ .editTop h2{font-size:20px}
+}

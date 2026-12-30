@@ -84,3 +84,15 @@ In der ewigen Rangliste einen Namen öffnen und „Gegnerbilanz“ wählen. Die 
 - Bei drei bis sechs Spielern zählen nur die tatsächlich eingetragenen Paarungen. Im Einzel zählt die Begegnung gegen den jeweiligen Gegner. Im Doppel zählt sie einmal je Gegenspieler. Der eigene Partner bleibt in dieser Begegnung unberücksichtigt.
 - Die Formate haben getrennte Bilanzen. Die Siegquote ist die Zahl der Siege geteilt durch alle Begegnungen des Formats gegen diesen Gegner, einschließlich Remis.
 - Partien ohne Wertung sowie freie Mehrspielerstände ohne direkte Paarungen sind ausgeschlossen. Archivänderungen wirken sich automatisch aus.
+
+## Abgeschlossene Partien bearbeiten
+
+Unter **Vergangene Partien** den gewünschten Eintrag aufklappen und **Partie bearbeiten** wählen. Änderungen betreffen nur diese Partie. Für eine Namensänderung über das gesamte Archiv die Umbenennung in der ewigen Rangliste verwenden.
+
+1. Unter **Partie & Ergebnis** Abschlussdatum und Uhrzeit (Berlin), Spielart, Format, Anzahl der Gewinnspiele oder Zielpunkte, geplante Begegnungen, Spieleranzahl, Namen und Endstände ändern. Null bedeutet ein offenes Spielziel. Bei zwei Spielern lassen sich Lag und erstes Break gemeinsam eintragen oder leeren.
+2. Unter **Spielverlauf** einzelne Punkte, Spielnummer, Spieler, Teams, Anstoß und Gewinner ändern. Über die Pfeile lässt sich die Reihenfolge festlegen. Punkte und Begegnungen lassen sich hinzufügen oder entfernen. Die Wahl eines bereits eingesetzten Spielers tauscht die beiden Positionen. Doppel sind mit vier oder sechs Spielern möglich. Vor einer Verkleinerung der Spielerliste die betroffenen Begegnungen und Punkte ändern oder entfernen.
+3. **Änderungen prüfen** zeigt den neuen Endstand. **Zurück** öffnet den Entwurf erneut. Erst **Speichern** übernimmt die Änderung für alle Geräte. **Abbrechen** verwirft den Entwurf.
+
+Das Ändern eines Siegers oder Punktebetrags berechnet den Endstand neu. Eine direkte Endstandsänderung bei vorhandenem Verlauf fügt eine manuelle Differenz hinzu. Den tatsächlichen Gewinner einer Paarung für die Gegnerbilanz im Spielverlauf korrigieren. Bei alten Partien ohne bekannte Reihenfolge bleibt die Reihenfolge unbekannt, bis die Begegnungen verschoben werden.
+
+Rangliste, Spielerprofile und Gegnerbilanz verwenden den aktualisierten Archivstand. Ein bereits automatisch archivierter Spielplan wird bei einer Archivkorrektur vom laufenden Zähler getrennt. Damit überschreibt ein späterer Reset die Korrektur nicht. Die App prüft beim Speichern, ob die Partie zwischenzeitlich geändert oder gelöscht wurde. Bei einem Konflikt den Editor schließen und die aktuelle Partie nach der Synchronisierung erneut öffnen.

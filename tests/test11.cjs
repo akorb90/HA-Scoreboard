@@ -57,7 +57,7 @@ s.scores[0]=50;s.scores[1]=27;closeGame();
 assert.equal(s.history[0].type,'14/1');
 s.names[0]='  ADA ';s.names[1]='bea';setType(active(),'9');
 s.scores[0]=3;s.scores[1]=3;closeGame();
-const old={names:['Bea','Ada'],points:[7,3],entries:[],uid:'old',time:1,kind:'Einzel'};
+const old={names:['Bea','Ada'],points:[7,3],entries:[],manual:[7,3],uid:'old',time:1,kind:'Einzel'};
 s.history.push(old);
 const all=standings(s.history);
 assert.equal(all.counted,3);assert.equal(all.rows.length,2);
@@ -65,8 +65,8 @@ assert(all.rows.every(p=>p.rank===1&&p.draws===1&&p.wins===1&&p.losses===1));
 assert.equal(standings(s.history,'unknown').counted,1);
 assert.equal(standings(s.history,'14/1').rows[0].name,'Ada');
 assert.equal(standings(s.history,'8').counted,0);
-const container=document.createElement("div");archiveType(container,old);
-const choice=container.children[0].children[0];choice.value='10';choice.onchange();
+const classification=draftFor(old);classification.record.type='10';
+Object.assign(old,editResult(classification));save();
 assert.equal(read().history[2].type,'10');
 assert.equal(standings(s.history,'10').rows[0].name,'Bea');
 showRanking();assert(!$('ranking').hidden&&$('history').hidden);
@@ -124,8 +124,9 @@ controls[0].onclick();assert.equal(displayedBreaker(),0);
 setType('duel','14/1');assert.equal(displayedBreaker(),null);
 selectTab(true);assert.equal($('rows').children.length,0);
 closeGame();assert(needsOpening());assert.equal(s.history[0].opening.first,1);
-prepareOpening(s.history[0]);pickOpening(1);pickOpening(0);assert.equal(s.history[0].opening.lag,0);
-pickOpening(0);assert.equal(read().history[0].opening.lag,1);
+const openingDraft=draftFor(s.history[0]);openingDraft.record.opening={lag:1,first:0};
+assert.equal(s.history[0].opening.lag,0);
+s.history[0]=editResult(openingDraft);save();assert.equal(read().history[0].opening.lag,1);
 s.duel=[{breaker:1,side:1}];assert(!needsOpening());assert.equal(nextBreaker(),0);
 `,ctx);console.log('Lag, independent first break, corrections, disciplines, archive and existing games OK')
 
@@ -239,3 +240,34 @@ vm.runInContext(`
  assert.equal(profile.filter,'8');
 }
 `,ctx);console.log('Head-to-head: direct results, ties, reversed seats, doubles, filtering and drill-down OK')
+
+vm.runInContext(`
+{
+ const original={names:['A','B'],uid:'original',time:1700000000123,kind:'Wechselanstoß',type:'8',goal:5,manual:[0,0],points:[1,1],entries:[{num:1,g:'010',side:1},{num:2,g:'011',side:2}],sequence:[1,2],size:2,opening:{lag:0,first:1}};
+ const before=JSON.stringify(original);
+ const d=draftFor(original);assert.deepEqual(editResult(d).points,[1,1]);
+ assert.equal(parseMinute(localMinute(original.time),original.time),original.time);
+ assert(Number.isNaN(parseMinute('2026-03-29T02:30')));
+ assert.equal(new Date(parseMinute('2026-07-12T12:15')).toISOString(),'2026-07-12T10:15:00.000Z');
+ d.record.type='9';d.record.goal=7;d.record.names[0]='C';d.events[0].match.side=2;
+ moveEvent(d,0,1);assert.equal(editResult(d).sequence.join(),'2,1');
+ assert.equal(editResult(d).points.join(),'0,2');
+ adjustFinal(d,0,3);assert.equal(editResult(d).points.join(),'3,2');
+ assert.equal(sequenceView(editResult(d)).steps.at(-1).score.join(),'3,2');
+ assert.throws(()=>resizeRoster(d,1));
+ resizeRoster(d,4);assert(!d.record.opening);addMatch(d,true);
+ assert.equal(editResult(d).points.join(),'4,3,0,0');
+ d.events.at(-1).match.g='23012';assert.equal(editResult(d).points.join(),'3,2,1,1');
+ d.events.at(-1).match.g='22102';assert.throws(()=>editResult(d));
+ d.events.pop();d.record.names[1]=' c ';assert.throws(()=>editResult(d));d.record.names[1]='B';
+ assert.equal(JSON.stringify(original),before);
+ const board={history:[original],live:{'4101':original.uid},scores:[7,1]};
+ const updated=editedState(board,original,editResult(d));assert.equal(updated.live['4101'],undefined);
+ assert(updated.removedLive['4101']);assert.equal(board.live['4101'],original.uid);
+ assert.equal(updated.scores.join(),'7,1');assert.throws(()=>editedState(updated,original,original));
+ assert.throws(()=>editedState({history:[]},original,original));
+ const oldGame={...original,sequence:undefined};assert.equal(editResult(draftFor(oldGame)).sequence.length,0);
+ const straight=draftFor({...original,type:'14/1',manual:[14,8],points:[14,8],entries:[],sequence:[[0,15],[0,-1],[1,8]]});
+ straight.events[0].delta=17;assert.equal(editResult(straight).points.join(),'16,8');
+}
+`,ctx);console.log('Archive draft, scores, legacy, time zone, team changes and concurrency OK')
